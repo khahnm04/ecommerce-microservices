@@ -2,7 +2,9 @@ package com.ecommerce_microservices.user_service.controller;
 
 import com.ecommerce_microservices.user_service.dto.response.ApiResponse;
 import com.ecommerce_microservices.user_service.dto.request.LoginRequest;
+import com.ecommerce_microservices.user_service.dto.request.IntrospectRequest;
 import com.ecommerce_microservices.user_service.dto.response.LoginResponse;
+import com.ecommerce_microservices.user_service.dto.response.IntrospectResponse;
 import com.ecommerce_microservices.user_service.service.AuthenticationService;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -87,6 +89,18 @@ public class AuthenticationController {
         return ApiResponse.<Void>builder()
             .code(HttpStatus.OK.value())
             .message("Logout successful")
+            .build();
+    }
+
+    @PostMapping("/introspect")
+    ApiResponse<IntrospectResponse> introspect(
+        @RequestBody @Valid IntrospectRequest request
+    ) {
+        var data = authenticationService.introspectToken(request);
+        return ApiResponse.<IntrospectResponse>builder()
+            .code(HttpStatus.OK.value())
+            .message("Token introspected successfully")
+            .data(data)
             .build();
     }
 

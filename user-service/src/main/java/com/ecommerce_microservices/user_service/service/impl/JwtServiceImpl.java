@@ -5,6 +5,7 @@ import com.ecommerce_microservices.user_service.exception.UserServiceException;
 import com.ecommerce_microservices.user_service.enums.TokenType;
 import com.ecommerce_microservices.user_service.dto.internal.TokenDetails;
 import com.ecommerce_microservices.user_service.service.JwtService;
+import com.ecommerce_microservices.user_service.service.RedisTokenService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.nimbusds.jose.crypto.MACVerifier;
@@ -12,6 +13,7 @@ import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.jose.*;
+import lombok.RequiredArgsConstructor;
 import java.text.ParseException;
 import java.time.temporal.ChronoUnit;
 import java.time.Instant;
@@ -22,10 +24,13 @@ import java.util.UUID;
 import static com.ecommerce_microservices.user_service.constant.JwtConstant.*;
 
 @Service
+@RequiredArgsConstructor
 public class JwtServiceImpl implements JwtService {
 
     @Value("${jwt.secret-key}")
     private String secretKey;
+
+    private final RedisTokenService redisTokenService;
 
     @Override
     public String generateAccessToken(String userId, Set<String> roles) {
@@ -106,6 +111,11 @@ public class JwtServiceImpl implements JwtService {
 
         boolean verify = signedJWT.verify(new MACVerifier(secretKey));
         if(!verify) {
+            throw new UserServiceException(ErrorCode.TOKEN_INVALID);
+        }
+
+        String jwtId = signedJWT.getJWTClaimsSet().getJWTID();
+        if(redisTokenService.existsByJwtId(jwtId)) {
             throw new UserServiceException(ErrorCode.TOKEN_INVALID);
         }
         return signedJWT;

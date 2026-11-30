@@ -6,7 +6,9 @@ import com.ecommerce_microservices.user_service.entity.RedisToken;
 import com.ecommerce_microservices.user_service.entity.User;
 import com.ecommerce_microservices.user_service.dto.internal.TokenDetails;
 import com.ecommerce_microservices.user_service.dto.request.LoginRequest;
+import com.ecommerce_microservices.user_service.dto.request.IntrospectRequest;
 import com.ecommerce_microservices.user_service.dto.response.LoginResponse;
+import com.ecommerce_microservices.user_service.dto.response.IntrospectResponse;
 import com.ecommerce_microservices.user_service.service.AuthenticationService;
 import com.ecommerce_microservices.user_service.service.JwtService;
 import com.ecommerce_microservices.user_service.service.RedisTokenService;
@@ -25,6 +27,8 @@ import lombok.extern.slf4j.Slf4j;
 import java.text.ParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.stream.Collectors;
+import java.util.Collections;
+import java.util.Collection;
 import java.time.Instant;
 import java.util.Set;
 
@@ -143,6 +147,39 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                     .build()
             );
         }
+    }
+
+    @Override
+    public IntrospectResponse introspectToken(IntrospectRequest request) {
+        try {
+            SignedJWT signedJWT = jwtService.validateToken(request.token());
+
+            String userId = signedJWT.getJWTClaimsSet().getSubject();
+            Set<String> roles = extractRoles(signedJWT.getJWTClaimsSet().getClaim("roles"));
+
+            return IntrospectResponse.builder()
+                .active(true)
+                .userId(userId)
+                .roles(roles)
+                .build();
+
+        } catch (ParseException | JOSEException e) {
+            return IntrospectResponse.builder()
+                .active(false)
+                .build();
+        }
+    }
+
+    private Set<String> extractRoles(Object rolesClaim) {
+        if (rolesClaim == null) {
+            return Collections.emptySet();
+        }
+        if (rolesClaim instanceof Collection<?> collection) {
+            return collection.stream()
+                .map(Object::toString)
+                .collect(Collectors.toSet());
+        }
+        return Collections.emptySet();
     }
 
 }
