@@ -1,5 +1,6 @@
 package com.ecommerce_microservices.user_service.service.impl;
 
+import com.ecommerce_microservices.event.UserCreatedEvent;
 import com.ecommerce_microservices.user_service.client.MediaClient;
 import com.ecommerce_microservices.user_service.exception.ErrorCode;
 import com.ecommerce_microservices.user_service.exception.UserServiceException;
@@ -18,6 +19,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +35,7 @@ public class UserServiceImpl implements UserService {
     private final RoleService roleService;
     private final UserRepository userRepository;
     private final MediaClient mediaClient;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
 
     @Override
     public CreateUserResponse createUser(CreateUserRequest request) {
@@ -44,6 +47,9 @@ public class UserServiceImpl implements UserService {
 
         try {
             userRepository.save(user);
+
+            UserCreatedEvent userCreatedEvent = new UserCreatedEvent(user.getEmail());
+            kafkaTemplate.send("user-created", user.getId(), userCreatedEvent);
         } catch (DataIntegrityViolationException exception) {
             log.error("User already exists");
             throw new UserServiceException(ErrorCode.USER_ALREADY_EXISTS);
