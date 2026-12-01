@@ -4,6 +4,12 @@ server:
 spring:
   application:
     name: media-service
+  config:
+    import: "optional:file:./media-service/.env[.properties]"
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
 
 aws:
   credentials:
