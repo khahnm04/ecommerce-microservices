@@ -32,7 +32,7 @@ public class MailServiceImpl implements MailService {
         MimeMessage message = javaMailSender.createMimeMessage();
         try {
             MimeMessageHelper helper = new MimeMessageHelper(message, StandardCharsets.UTF_8.name());
-            helper.setFrom(from, "NovaCommerce");
+            helper.setFrom(from, "Aliconcon");
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setSentDate(new Date());
