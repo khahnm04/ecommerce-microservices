@@ -48,8 +48,9 @@ public class UserServiceImpl implements UserService {
         try {
             userRepository.save(user);
 
-            UserCreatedEvent userCreatedEvent = new UserCreatedEvent(user.getEmail());
+            UserCreatedEvent userCreatedEvent = new UserCreatedEvent(user.getId(), user.getEmail());
             kafkaTemplate.send("user-created", user.getId(), userCreatedEvent);
+            log.info("Published UserCreatedEvent to Kafka topic 'user-created' for userId: {}", user.getId());
         } catch (DataIntegrityViolationException exception) {
             log.error("User already exists");
             throw new UserServiceException(ErrorCode.USER_ALREADY_EXISTS);

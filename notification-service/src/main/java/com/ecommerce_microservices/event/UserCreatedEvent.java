@@ -13,6 +13,8 @@ import lombok.Setter;
 @AllArgsConstructor
 public class UserCreatedEvent {
 
+    private String userId;
+
     private String email;
 
 }
