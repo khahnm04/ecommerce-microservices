@@ -6,6 +6,10 @@ spring:
     name: user-service
   config:
     import: "optional:file:./user-service/.env[.properties]"
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 10MB
   datasource:
     url: jdbc:postgresql://localhost:5433/user_service
     username: root

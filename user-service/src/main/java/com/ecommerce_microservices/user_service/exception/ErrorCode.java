@@ -23,6 +23,8 @@ public enum ErrorCode {
     FORBIDDEN(403, "Forbidden", HttpStatus.FORBIDDEN),
 
     MEDIA_UPLOAD_FAILED(500, "Failed to upload file to media service", HttpStatus.INTERNAL_SERVER_ERROR),
+
+    CONTENT_TOO_LARGE(1015, "File tải lên quá lớn (tối đa 8MB)", HttpStatus.CONTENT_TOO_LARGE),
     ;
 
     private final int code;
