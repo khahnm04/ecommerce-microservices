@@ -23,6 +23,10 @@ public class GatewayConfiguration {
                 .path("/api/v1/search/**")
                 .uri("lb://SEARCH-SERVICE")
             )
+            .route("media-service", predicateSpec -> predicateSpec
+                .path("/api/v1/s3/**")
+                .uri("lb://MEDIA-SERVICE")
+            )
             .build();
     }
 
