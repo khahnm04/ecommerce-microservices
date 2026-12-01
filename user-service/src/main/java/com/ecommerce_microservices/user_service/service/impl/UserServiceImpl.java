@@ -1,5 +1,6 @@
 package com.ecommerce_microservices.user_service.service.impl;
 
+import com.ecommerce_microservices.user_service.client.MediaClient;
 import com.ecommerce_microservices.user_service.exception.ErrorCode;
 import com.ecommerce_microservices.user_service.exception.UserServiceException;
 import com.ecommerce_microservices.user_service.enums.RoleType;
@@ -8,6 +9,7 @@ import com.ecommerce_microservices.user_service.entity.Role;
 import com.ecommerce_microservices.user_service.dto.request.CreateUserRequest;
 import com.ecommerce_microservices.user_service.dto.response.CreateUserResponse;
 import com.ecommerce_microservices.user_service.dto.response.UserDetailResponse;
+import com.ecommerce_microservices.user_service.dto.response.FileResponse;
 import com.ecommerce_microservices.user_service.mapper.UserMapper;
 import com.ecommerce_microservices.user_service.service.RoleService;
 import com.ecommerce_microservices.user_service.service.UserService;
@@ -15,6 +17,7 @@ import com.ecommerce_microservices.user_service.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +32,7 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final RoleService roleService;
     private final UserRepository userRepository;
+    private final MediaClient mediaClient;
 
     @Override
     public CreateUserResponse createUser(CreateUserRequest request) {
@@ -62,6 +66,25 @@ public class UserServiceImpl implements UserService {
             .stream()
             .map(userMapper::toUserDetailResponse)
             .toList();
+    }
+
+    @Override
+    public String updateAvatar(String userId, MultipartFile file) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new UserServiceException(ErrorCode.USER_NOT_FOUND));
+
+        try {
+            FileResponse response = mediaClient.uploadFile(file).data();
+            String avatarUrl = response.url();
+
+            user.setAvatarUrl(avatarUrl);
+            userRepository.save(user);
+
+            return avatarUrl;
+        } catch (Exception e) {
+            log.error("Failed to upload file", e);
+            throw new UserServiceException(ErrorCode.MEDIA_UPLOAD_FAILED);
+        }
     }
 
 }

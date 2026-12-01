@@ -9,9 +9,12 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.HttpStatus;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -55,6 +58,20 @@ public class UserController {
         return ApiResponse.<List<UserDetailResponse>>builder()
             .code(HttpStatus.OK.value())
             .message("Users retrieved successfully")
+            .data(data)
+            .build();
+    }
+
+    @PatchMapping("/avatar")
+    ApiResponse<String> updateAvatar(
+        @AuthenticationPrincipal Jwt jwt,
+        @RequestParam MultipartFile file
+    ) {
+        var userId = jwt.getSubject();
+        var data = userService.updateAvatar(userId, file);
+        return ApiResponse.<String>builder()
+            .code(HttpStatus.OK.value())
+            .message("Avatar updated successfully")
             .data(data)
             .build();
     }
