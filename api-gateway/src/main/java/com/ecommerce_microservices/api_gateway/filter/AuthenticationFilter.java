@@ -18,10 +18,12 @@ import org.jspecify.annotations.NonNull;
 import tools.jackson.databind.json.JsonMapper;
 import reactor.core.publisher.Mono;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import java.util.List;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j(topic = "API-GATEWAY")
 public class AuthenticationFilter implements GlobalFilter, Ordered {
 
     public static final String AUTHORIZATION_HEADER = "Authorization";
@@ -36,9 +38,11 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
         new PublicEndpoint("/api/v1/auth/login", HttpMethod.POST),
         new PublicEndpoint("/api/v1/auth/refresh-token", HttpMethod.POST),
         new PublicEndpoint("/api/v1/auth/introspect", HttpMethod.POST),
-        new PublicEndpoint("/api/v1/search/**", HttpMethod.GET)
+        new PublicEndpoint("/api/v1/search/**", HttpMethod.GET),
+        new PublicEndpoint("/api/v1/categories/**", HttpMethod.GET)
     );
 
+    @NonNull
     @Override
     public Mono<Void> filter(@NonNull ServerWebExchange exchange, @NonNull GatewayFilterChain chain) {
         String path = exchange.getRequest().getURI().getPath();
@@ -69,6 +73,10 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
                 } else {
                     return unauthenticated(exchange, "Invalid token");
                 }
+            })
+            .onErrorResume(throwable -> {
+                log.error("Error while introspecting token", throwable);
+                return unauthenticated(exchange, "Invalid token");
             });
     }
 
@@ -105,5 +113,5 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
             return Mono.error(e);
         }
     }
-    
+
 }
