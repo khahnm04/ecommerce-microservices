@@ -2,17 +2,26 @@ package com.ecommerce_microservices.notification_service.service.impl;
 
 import com.ecommerce_microservices.notification_service.enums.NotificationStatus;
 import com.ecommerce_microservices.notification_service.entity.Notification;
+import com.ecommerce_microservices.notification_service.dto.response.SliceResponse;
+import com.ecommerce_microservices.notification_service.dto.response.NotificationResponse;
+import com.ecommerce_microservices.notification_service.mapper.NotificationMapper;
 import com.ecommerce_microservices.notification_service.service.NotificationService;
 import com.ecommerce_microservices.notification_service.repository.NotificationRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.Sort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j(topic = "NOTIFICATION-SERVICE")
 public class NotificationServiceImpl implements NotificationService {
 
+    private final NotificationMapper notificationMapper;
     private final NotificationRepository notificationRepository;
 
     @Override
@@ -26,6 +35,26 @@ public class NotificationServiceImpl implements NotificationService {
             notification.setStatus(NotificationStatus.FAILED);
             notificationRepository.save(notification);
         }
+    }
+
+    @Override
+    public SliceResponse<NotificationResponse> myNotification(String userId, int page, int size) {
+        Sort sort = Sort.by(Notification::getCreatedAt).descending();
+        Pageable pageable = PageRequest.of(page - 1, size, sort);
+
+        Slice<Notification> notificationsSlice = notificationRepository.findByRecipientId(userId, pageable);
+        List<NotificationResponse> content = notificationsSlice.getContent()
+            .stream()
+            .map(notificationMapper::toNotificationResponse)
+            .toList();
+
+        return SliceResponse.<NotificationResponse>builder()
+            .currentPage(page)
+            .pageSize(notificationsSlice.getSize())
+            .hasNext(notificationsSlice.hasNext())
+            .isLast(notificationsSlice.isLast())
+            .content(content)
+            .build();
     }
 
 }

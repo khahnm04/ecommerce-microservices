@@ -27,6 +27,10 @@ public class GatewayConfiguration {
                 .path("/api/v1/s3/**")
                 .uri("lb://MEDIA-SERVICE")
             )
+            .route("notification-service", predicateSpec -> predicateSpec
+                .path("/api/v1/notifications/**")
+                .uri("lb://NOTIFICATION-SERVICE")
+            )
             .build();
     }
 
