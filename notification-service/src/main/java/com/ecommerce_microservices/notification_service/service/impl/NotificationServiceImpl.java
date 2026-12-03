@@ -2,6 +2,7 @@ package com.ecommerce_microservices.notification_service.service.impl;
 
 import com.ecommerce_microservices.notification_service.enums.NotificationStatus;
 import com.ecommerce_microservices.notification_service.entity.Notification;
+import com.ecommerce_microservices.notification_service.dto.request.MarkReadRequest;
 import com.ecommerce_microservices.notification_service.dto.response.SliceResponse;
 import com.ecommerce_microservices.notification_service.dto.response.NotificationResponse;
 import com.ecommerce_microservices.notification_service.mapper.NotificationMapper;
@@ -55,6 +56,20 @@ public class NotificationServiceImpl implements NotificationService {
             .isLast(notificationsSlice.isLast())
             .content(content)
             .build();
+    }
+
+    @Override
+    public Long markNotificationsAsRead(MarkReadRequest request) {
+        long modifiedCount = notificationRepository.markAsReadByIds(request.ids());
+        log.info("Marked {} notifications as read", modifiedCount);
+        return modifiedCount;
+    }
+
+    @Override
+    public Long markAllAsRead(String userId) {
+        long modifiedCount = notificationRepository.markAllAsReadByRecipientId(userId);
+        log.info("Marked all ({}) notifications as read for user {}", modifiedCount, userId);
+        return modifiedCount;
     }
 
 }
