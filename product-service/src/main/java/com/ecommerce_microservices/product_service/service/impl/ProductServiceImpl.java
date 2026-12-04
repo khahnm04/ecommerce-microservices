@@ -4,14 +4,17 @@ import com.ecommerce_microservices.event.ProductCreatedEvent;
 import com.ecommerce_microservices.event.ProductDeletedEvent;
 import com.ecommerce_microservices.product_service.exception.ErrorCode;
 import com.ecommerce_microservices.product_service.exception.ProductServiceException;
+import com.ecommerce_microservices.product_service.enums.ProductStatus;
 import com.ecommerce_microservices.product_service.entity.Category;
 import com.ecommerce_microservices.product_service.entity.Product;
 import com.ecommerce_microservices.product_service.entity.ProductImage;
 import com.ecommerce_microservices.product_service.dto.request.SearchRequest;
 import com.ecommerce_microservices.product_service.dto.request.CreateProductRequest;
+import com.ecommerce_microservices.product_service.dto.request.CheckProductStockRequest;
 import com.ecommerce_microservices.product_service.dto.response.PageResponse;
 import com.ecommerce_microservices.product_service.dto.response.CreateProductResponse;
 import com.ecommerce_microservices.product_service.dto.response.ProductDetailResponse;
+import com.ecommerce_microservices.product_service.dto.response.ProductStockValidationResponse;
 import com.ecommerce_microservices.product_service.service.ProductService;
 import com.ecommerce_microservices.product_service.repository.CategoryRepository;
 import com.ecommerce_microservices.product_service.repository.ProductRepository;
@@ -30,6 +33,7 @@ import org.springframework.data.domain.Sort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import java.util.stream.Collectors;
+import java.util.Map;
 import java.util.List;
 import java.util.Set;
 
@@ -181,6 +185,56 @@ public class ProductServiceImpl implements ProductService {
 
         kafkaTemplate.send("product-events", product.getId(), event);
         log.info("Product deleted successfully");
+    }
+
+    @Override
+    public List<ProductStockValidationResponse> validateProductStock(CheckProductStockRequest request) {
+        List<String> productIds = request.items().stream()
+            .map(CheckProductStockRequest.ProductStockItem::productId)
+            .toList();
+
+        List<Product> products = productRepository.findAllById(productIds);
+
+        Map<String, Product> productMap = products.stream()
+            .collect(Collectors.toMap(Product::getId, product -> product));
+
+        return request.items().stream().map(item -> {
+            Product product = productMap.get(item.productId());
+
+            if (product == null) {
+                return ProductStockValidationResponse.builder()
+                    .productId(item.productId())
+                    .stockQuantity(0)
+                    .isAvailable(false)
+                    .build();
+            }
+
+            Boolean isAvailable = ProductStatus.ACTIVE == product.getStatus()
+                && product.getQuantity() != null
+                && product.getQuantity() >= item.quantity();
+
+            String productThumbnail = extractThumbnail(product.getImages());
+
+            return ProductStockValidationResponse.builder()
+                .productId(item.productId())
+                .productName(product.getName())
+                .productThumbnail(productThumbnail)
+                .price(product.getPrice())
+                .stockQuantity(product.getQuantity())
+                .isAvailable(isAvailable)
+                .build();
+        }).toList();
+    }
+
+    private String extractThumbnail(List<ProductImage> images) {
+        if (images == null || images.isEmpty()) {
+            return null;
+        }
+        return images.stream()
+            .filter(img -> Boolean.TRUE.equals(img.getIsPrimary()))
+            .map(ProductImage::getUrl)
+            .findFirst()
+            .orElse(null);
     }
 
 }
