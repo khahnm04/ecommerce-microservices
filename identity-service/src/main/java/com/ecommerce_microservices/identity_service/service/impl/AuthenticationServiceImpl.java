@@ -1,9 +1,9 @@
 package com.ecommerce_microservices.identity_service.service.impl;
 
+import com.ecommerce_microservices.identity_service.entity.Account;
 import com.ecommerce_microservices.identity_service.exception.ErrorCode;
 import com.ecommerce_microservices.identity_service.exception.UserServiceException;
 import com.ecommerce_microservices.identity_service.entity.RedisToken;
-import com.ecommerce_microservices.identity_service.entity.User;
 import com.ecommerce_microservices.identity_service.dto.internal.TokenDetails;
 import com.ecommerce_microservices.identity_service.dto.request.LoginRequest;
 import com.ecommerce_microservices.identity_service.dto.request.IntrospectRequest;
@@ -50,7 +50,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(email, password);
         Authentication authenticate = authenticationManager.authenticate(authenticationToken);
 
-        User user = (User) authenticate.getPrincipal();
+        Account user = (Account) authenticate.getPrincipal();
         if(user == null) {
             throw new UserServiceException(ErrorCode.USER_NOT_FOUND);
         }
@@ -83,7 +83,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             SignedJWT signedJWT = jwtService.validateToken(refreshToken);
             String userId = signedJWT.getJWTClaimsSet().getSubject();
 
-            User user = userRepository.findById(userId)
+            Account user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserServiceException(ErrorCode.USER_NOT_FOUND));
 
             Set<String> roles = user.getAuthorities().stream()

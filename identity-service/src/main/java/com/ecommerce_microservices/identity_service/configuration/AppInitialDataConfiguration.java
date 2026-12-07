@@ -1,8 +1,8 @@
 package com.ecommerce_microservices.identity_service.configuration;
 
+import com.ecommerce_microservices.identity_service.entity.Account;
 import com.ecommerce_microservices.identity_service.enums.RoleType;
 import com.ecommerce_microservices.identity_service.entity.Role;
-import com.ecommerce_microservices.identity_service.entity.User;
 import com.ecommerce_microservices.identity_service.repository.RoleRepository;
 import com.ecommerce_microservices.identity_service.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -36,7 +36,7 @@ public class AppInitialDataConfiguration implements CommandLineRunner {
                     .description("Admin role")
                     .build()));
 
-            User user = User.builder()
+            Account user = Account.builder()
                 .email(ADMIN_EMAIL)
                 .password(passwordEncoder.encode(ADMIN_PASSWORD))
                 .build();
@@ -52,7 +52,7 @@ public class AppInitialDataConfiguration implements CommandLineRunner {
                     .description("Seller role")
                     .build()));
 
-            User user = User.builder()
+            Account user = Account.builder()
                 .email(SELLER_EMAIL)
                 .password(passwordEncoder.encode(SELLER_PASSWORD))
                 .build();

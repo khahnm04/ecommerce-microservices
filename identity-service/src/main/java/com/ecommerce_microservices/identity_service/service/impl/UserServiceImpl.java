@@ -2,10 +2,10 @@ package com.ecommerce_microservices.identity_service.service.impl;
 
 import com.ecommerce_microservices.event.UserCreatedEvent;
 import com.ecommerce_microservices.identity_service.client.MediaClient;
+import com.ecommerce_microservices.identity_service.entity.Account;
 import com.ecommerce_microservices.identity_service.exception.ErrorCode;
 import com.ecommerce_microservices.identity_service.exception.UserServiceException;
 import com.ecommerce_microservices.identity_service.enums.RoleType;
-import com.ecommerce_microservices.identity_service.entity.User;
 import com.ecommerce_microservices.identity_service.entity.Role;
 import com.ecommerce_microservices.identity_service.dto.request.CreateUserRequest;
 import com.ecommerce_microservices.identity_service.dto.response.CreateUserResponse;
@@ -39,7 +39,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public CreateUserResponse createUser(CreateUserRequest request) {
-        User user = userMapper.toUser(request);
+        Account user = userMapper.toUser(request);
         user.setPassword(passwordEncoder.encode(request.password()));
 
         Role role = roleService.createRole(RoleType.CUSTOMER.name());
@@ -52,7 +52,7 @@ public class UserServiceImpl implements UserService {
             kafkaTemplate.send("user-created", user.getId(), userCreatedEvent);
             log.info("Published UserCreatedEvent to Kafka topic 'user-created' for userId: {}", user.getId());
         } catch (DataIntegrityViolationException exception) {
-            log.error("User already exists");
+            log.error("Account already exists");
             throw new UserServiceException(ErrorCode.USER_ALREADY_EXISTS);
         }
         return userMapper.toCreateUserResponse(user);
@@ -60,7 +60,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDetailResponse myInfo(String userId) {
-        User user = userRepository.findById(userId)
+        Account user = userRepository.findById(userId)
             .orElseThrow(() -> new UserServiceException(ErrorCode.USER_NOT_FOUND));
 
         return userMapper.toUserDetailResponse(user);
@@ -77,7 +77,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public String updateAvatar(String userId, MultipartFile file) {
-        User user = userRepository.findById(userId)
+        Account user = userRepository.findById(userId)
             .orElseThrow(() -> new UserServiceException(ErrorCode.USER_NOT_FOUND));
 
         try {

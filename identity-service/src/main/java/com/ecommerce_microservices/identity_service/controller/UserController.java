@@ -34,7 +34,7 @@ public class UserController {
         var data = userService.createUser(request);
         return ApiResponse.<CreateUserResponse>builder()
             .code(HttpStatus.CREATED.value())
-            .message("User created successfully")
+            .message("Account created successfully")
             .data(data)
             .build();
     }
@@ -47,7 +47,7 @@ public class UserController {
         var data = userService.myInfo(userId);
         return ApiResponse.<UserDetailResponse>builder()
             .code(HttpStatus.OK.value())
-            .message("User info retrieved successfully")
+            .message("Account info retrieved successfully")
             .data(data)
             .build();
     }
