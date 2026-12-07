@@ -1,8 +1,10 @@
 package com.ecommerce_microservices.order_service.service.impl;
 
+import com.ecommerce_microservices.event.OrderCreatedEvent;
 import com.ecommerce_microservices.order_service.client.ProductClient;
 import com.ecommerce_microservices.order_service.client.dto.CheckProductStockRequest;
 import com.ecommerce_microservices.order_service.client.dto.ProductStockValidationResponse;
+import com.ecommerce_microservices.order_service.messaging.producer.OrderEventProducer;
 import com.ecommerce_microservices.order_service.exception.ErrorCode;
 import com.ecommerce_microservices.order_service.exception.OrderServiceException;
 import com.ecommerce_microservices.order_service.enums.OrderStatus;
@@ -36,6 +38,7 @@ public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
     private final ProductClient productClient;
     private final OrderMapper orderMapper;
+    private final OrderEventProducer orderEventProducer;
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -52,16 +55,14 @@ public class OrderServiceImpl implements OrderService {
             .build();
 
         var validateProductStock = productClient.validateProductStock(stockRequest);
-
         if (validateProductStock == null || validateProductStock.code() != 200 || validateProductStock.data() == null) {
             throw new OrderServiceException(ErrorCode.EXTERNAL_SERVICE_ERROR);
         }
 
         List<ProductStockValidationResponse> productResponses = validateProductStock.data();
-
         productResponses.forEach(productResponse -> {
-            if (!productResponse.isAvailable()) {
-                log.warn("Product out of stock or inactive: {}", productResponse.productId());
+            if (Boolean.FALSE.equals(productResponse.isAvailable())) {
+                log.warn("Product out of stock: {}", productResponse.productId());
                 throw new OrderServiceException(ErrorCode.PRODUCT_OUT_OF_STOCK);
             }
         });
@@ -71,13 +72,10 @@ public class OrderServiceImpl implements OrderService {
 
         BigDecimal subtotal = BigDecimal.ZERO;
         List<OrderDetail> orderDetails = new ArrayList<>();
-
         for (OrderDetailRequest itemRequest : request.orderDetails()) {
             ProductStockValidationResponse product = productMap.get(itemRequest.productId());
-
             BigDecimal itemTotal = product.price().multiply(BigDecimal.valueOf(itemRequest.quantity()));
             subtotal = subtotal.add(itemTotal);
-
             OrderDetail detail = OrderDetail.builder()
                 .productId(product.productId())
                 .productName(product.productName())
@@ -85,12 +83,12 @@ public class OrderServiceImpl implements OrderService {
                 .price(product.price())
                 .quantity(itemRequest.quantity())
                 .build();
-
             orderDetails.add(detail);
         }
 
         BigDecimal shippingCost = BigDecimal.valueOf(30000);
         BigDecimal totalPrice = subtotal.add(shippingCost);
+
         String orderCode = "ORD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         ShippingAddress shippingAddress = orderMapper.toShippingAddress(request.shippingAddress());
 
@@ -109,7 +107,19 @@ public class OrderServiceImpl implements OrderService {
 
         orderDetails.forEach(order::addOrderDetail);
         orderRepository.save(order);
-        log.info("Order created successfully with ID: {}, Code: {}", order.getId(), order.getOrderCode());
+        log.info("Order created successfully: {}", order.getId());
+
+        OrderCreatedEvent createdEvent = OrderCreatedEvent.builder()
+            .orderId(order.getId())
+            .items(orderDetails.stream()
+                .map(detail -> OrderCreatedEvent.OrderItemEvent.builder()
+                    .productId(detail.getProductId())
+                    .quantity(detail.getQuantity())
+                    .build())
+                .collect(Collectors.toList()))
+            .build();
+        orderEventProducer.send(createdEvent);
+
         return orderMapper.toCreateOrderResponse(order);
     }
 
