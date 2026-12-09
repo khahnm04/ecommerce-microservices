@@ -1,24 +1,36 @@
 package com.ecommerce_microservices.identity_service.service.impl;
 
-import com.ecommerce_microservices.identity_service.entity.Account;
+import com.ecommerce_microservices.event.AccountCreatedEvent;
 import com.ecommerce_microservices.identity_service.exception.ErrorCode;
-import com.ecommerce_microservices.identity_service.exception.UserServiceException;
+import com.ecommerce_microservices.identity_service.exception.IdentityServiceException;
+import com.ecommerce_microservices.identity_service.enums.RoleType;
 import com.ecommerce_microservices.identity_service.entity.RedisToken;
+import com.ecommerce_microservices.identity_service.entity.Account;
+import com.ecommerce_microservices.identity_service.entity.Role;
 import com.ecommerce_microservices.identity_service.dto.internal.TokenDetails;
 import com.ecommerce_microservices.identity_service.dto.request.LoginRequest;
+import com.ecommerce_microservices.identity_service.dto.request.RegisterRequest;
 import com.ecommerce_microservices.identity_service.dto.request.IntrospectRequest;
 import com.ecommerce_microservices.identity_service.dto.response.LoginResponse;
+import com.ecommerce_microservices.identity_service.dto.response.RegisterResponse;
+import com.ecommerce_microservices.identity_service.dto.response.RefreshTokenResponse;
 import com.ecommerce_microservices.identity_service.dto.response.IntrospectResponse;
+import com.ecommerce_microservices.identity_service.mapper.AccountMapper;
 import com.ecommerce_microservices.identity_service.service.AuthenticationService;
 import com.ecommerce_microservices.identity_service.service.JwtService;
 import com.ecommerce_microservices.identity_service.service.RedisTokenService;
-import com.ecommerce_microservices.identity_service.repository.UserRepository;
+import com.ecommerce_microservices.identity_service.repository.AccountRepository;
+import com.ecommerce_microservices.identity_service.repository.RoleRepository;
+import com.ecommerce_microservices.identity_service.messaging.producer.AccountEventProducer;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jwt.SignedJWT;
@@ -26,11 +38,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import java.text.ParseException;
 import java.time.temporal.ChronoUnit;
+import java.time.Instant;
 import java.util.stream.Collectors;
 import java.util.Collections;
 import java.util.Collection;
-import java.time.Instant;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -38,9 +51,13 @@ import java.util.Set;
 public class AuthenticationServiceImpl implements AuthenticationService {
 
     private final AuthenticationManager authenticationManager;
+    private final PasswordEncoder passwordEncoder;
+    private final AccountMapper accountMapper;
     private final JwtService jwtService;
     private final RedisTokenService redisTokenService;
-    private final UserRepository userRepository;
+    private final AccountRepository accountRepository;
+    private final RoleRepository roleRepository;
+    private final AccountEventProducer accountEventProducer;
 
     @Override
     public LoginResponse login(LoginRequest request) {
@@ -50,25 +67,28 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(email, password);
         Authentication authenticate = authenticationManager.authenticate(authenticationToken);
 
-        Account user = (Account) authenticate.getPrincipal();
-        if(user == null) {
-            throw new UserServiceException(ErrorCode.USER_NOT_FOUND);
+        Account account = (Account) authenticate.getPrincipal();
+        if(account == null) {
+            throw new IdentityServiceException(ErrorCode.ACCOUNT_NOT_FOUND);
         }
 
-        Set<String> roles = user.getAuthorities().stream()
+        Set<String> roles = account.getAuthorities().stream()
             .map(GrantedAuthority::getAuthority)
             .collect(Collectors.toSet());
 
-        String accessToken = jwtService.generateAccessToken(user.getId(), roles);
-        TokenDetails refreshToken = jwtService.generateRefreshToken(user.getId());
+        String accessToken = jwtService.generateAccessToken(account.getId(), roles);
+        TokenDetails refreshToken = jwtService.generateRefreshToken(account.getId());
 
         RedisToken redisToken = RedisToken.builder()
             .jwtId(refreshToken.jwtId())
-            .userId(user.getId())
+            .accountId(account.getId())
             .expiration(refreshToken.ttlSeconds())
             .build();
 
         redisTokenService.saveToken(redisToken);
+
+        account.setLastLoginAt(Instant.now());
+        accountRepository.save(account);
 
         return LoginResponse.builder()
             .accessToken(accessToken)
@@ -78,56 +98,56 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     }
 
     @Override
-    public LoginResponse refreshToken(String refreshToken) {
+    @Transactional
+    public RegisterResponse register(RegisterRequest request) {
+        Account account = accountMapper.toAccount(request);
+        account.setPassword(passwordEncoder.encode(request.password()));
+
+        Role role = roleRepository.findByCodeAndDeletedAtIsNull(RoleType.CUSTOMER.name())
+            .orElseThrow(() -> new IdentityServiceException(ErrorCode.ROLE_NOT_FOUND));
+        account.addRole(role);
+
         try {
-            SignedJWT signedJWT = jwtService.validateToken(refreshToken);
-            String userId = signedJWT.getJWTClaimsSet().getSubject();
-
-            Account user = userRepository.findById(userId)
-                .orElseThrow(() -> new UserServiceException(ErrorCode.USER_NOT_FOUND));
-
-            Set<String> roles = user.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .collect(Collectors.toSet());
-
-            String newAccessToken = jwtService.generateAccessToken(userId, roles);
-
-            return LoginResponse.builder()
-                .accessToken(newAccessToken)
-                .refreshToken(refreshToken)
-                .roles(roles)
-                .build();
-
-        } catch (ParseException | JOSEException e) {
-            throw new UserServiceException(ErrorCode.TOKEN_INVALID);
+            accountRepository.save(account);
+        } catch (DataIntegrityViolationException exception) {
+            log.warn("Account registration failed, duplicate entry: email={}", account.getEmail());
+            throw new IdentityServiceException(ErrorCode.ACCOUNT_ALREADY_EXISTS);
         }
+
+        AccountCreatedEvent event = AccountCreatedEvent.builder()
+            .accountId(account.getId())
+            .email(account.getEmail())
+            .build();
+
+        accountEventProducer.send(event);
+        return accountMapper.toRegisterResponse(account);
     }
 
     @Override
     public void logout(String refreshToken) throws ParseException, JOSEException {
         if (refreshToken == null) {
-            throw new UserServiceException(ErrorCode.MISSING_LOGOUT_INFO);
+            throw new IdentityServiceException(ErrorCode.MISSING_LOGOUT_INFO);
         }
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if(authentication == null) {
-            throw new UserServiceException(ErrorCode.TOKEN_INVALID);
+            throw new IdentityServiceException(ErrorCode.TOKEN_INVALID);
         }
-        String userId = authentication.getName();
+        String accountId = authentication.getName();
 
         SignedJWT signedRefreshToken = jwtService.validateToken(refreshToken);
-        String refreshUserId = signedRefreshToken.getJWTClaimsSet().getSubject();
+        String refreshAccountId = signedRefreshToken.getJWTClaimsSet().getSubject();
         String refreshJwtId = signedRefreshToken.getJWTClaimsSet().getJWTID();
 
-        if (!userId.equals(refreshUserId)) {
-            throw new UserServiceException(ErrorCode.TOKEN_INVALID);
+        if (!accountId.equals(refreshAccountId)) {
+            throw new IdentityServiceException(ErrorCode.TOKEN_INVALID);
         }
 
         redisTokenService.deleteTokenByJwtId(refreshJwtId);
 
         Jwt jwt = (Jwt) authentication.getPrincipal();
         if(jwt == null) {
-            throw new UserServiceException(ErrorCode.TOKEN_INVALID);
+            throw new IdentityServiceException(ErrorCode.TOKEN_INVALID);
         }
 
         String accessJwtId = jwt.getId();
@@ -142,10 +162,34 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             redisTokenService.saveToken(
                 RedisToken.builder()
                     .jwtId(accessJwtId)
-                    .userId(userId)
+                    .accountId(UUID.fromString(accountId))
                     .expiration(ttl)
                     .build()
             );
+        }
+    }
+
+    @Override
+    public RefreshTokenResponse refreshToken(String refreshToken) {
+        try {
+            SignedJWT signedJWT = jwtService.validateToken(refreshToken);
+            UUID accountId = UUID.fromString(signedJWT.getJWTClaimsSet().getSubject());
+
+            Account account = accountRepository.findByIdAndDeletedAtIsNull(accountId)
+                .orElseThrow(() -> new IdentityServiceException(ErrorCode.ACCOUNT_NOT_FOUND));
+
+            Set<String> roles = account.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toSet());
+
+            String newAccessToken = jwtService.generateAccessToken(accountId, roles);
+
+            return RefreshTokenResponse.builder()
+                .accessToken(newAccessToken)
+                .refreshToken(refreshToken)
+                .build();
+        } catch (ParseException | JOSEException e) {
+            throw new IdentityServiceException(ErrorCode.TOKEN_INVALID);
         }
     }
 

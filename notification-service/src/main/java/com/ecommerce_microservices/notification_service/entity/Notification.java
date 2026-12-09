@@ -5,24 +5,29 @@ import com.ecommerce_microservices.notification_service.enums.NotificationStatus
 import com.ecommerce_microservices.notification_service.enums.NotificationType;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.MongoId;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
 import java.time.Instant;
 import java.util.Map;
+import java.util.UUID;
 
-@Document(collection = "notifications")
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@Document(collection = "notifications")
 public class Notification {
 
     @MongoId
     private String id;
 
-    private String userId;
+    private UUID accountId;
 
-    private String recipientId;
+    private UUID recipientId;
 
     private NotificationChannel channel;
 

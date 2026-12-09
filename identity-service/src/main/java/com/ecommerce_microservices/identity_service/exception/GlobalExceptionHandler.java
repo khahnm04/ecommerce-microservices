@@ -1,5 +1,6 @@
 package com.ecommerce_microservices.identity_service.exception;
 
+import com.ecommerce_microservices.identity_service.dto.response.ErrorResponse;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -36,9 +37,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(ErrorCode.INTERNAL_ERROR.getHttpStatus()).body(response);
     }
 
-    @ExceptionHandler(UserServiceException.class)
+    @ExceptionHandler(IdentityServiceException.class)
     public ResponseEntity<ErrorResponse> handlerFLearningException(
-        UserServiceException exception,
+        IdentityServiceException exception,
         WebRequest request
     ) {
         ErrorResponse response = ErrorResponse.builder()

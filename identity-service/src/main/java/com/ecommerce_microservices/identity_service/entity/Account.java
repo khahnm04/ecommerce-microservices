@@ -1,18 +1,30 @@
 package com.ecommerce_microservices.identity_service.entity;
 
-import com.ecommerce_microservices.identity_service.enums.Gender;
-import com.ecommerce_microservices.identity_service.enums.UserStatus;
+import com.ecommerce_microservices.identity_service.enums.AccountStatus;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.GrantedAuthority;
-import jakarta.persistence.*;
-import lombok.*;
-import java.time.LocalDate;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Column;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
+import java.time.Instant;
+import java.util.stream.Collectors;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Entity
 @Getter
@@ -20,57 +32,44 @@ import java.util.stream.Collectors;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "users")
-public class Account implements UserDetails {
+@Table(name = "accounts")
+public class Account extends BaseEntity implements UserDetails {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private String id;
-
-    @Column(nullable = false, unique = true)
+    @Column(name = "email", nullable = false, unique = true)
     private String email;
 
+    @Column(name = "phone_number", unique = true, length = 20)
+    private String phoneNumber;
+
+    @Column(name = "password", length = 500)
     private String password;
 
-    private String firstName;
-
-    private String lastName;
-
-    private String phone;
-
-    private String avatarUrl;
-
-    @Enumerated(EnumType.STRING)
-    private Gender gender;
-
-    private LocalDate birthDate;
-
     @Builder.Default
     @Enumerated(EnumType.STRING)
-    private UserStatus userStatus = UserStatus.ACTIVE;
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "status", nullable = false)
+    private AccountStatus status = AccountStatus.ACTIVE;
+
+    @Column(name = "last_login_at")
+    private Instant lastLoginAt;
 
     @Builder.Default
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<UserHasRole> userHasRoles = new HashSet<>();
-
-    @Builder.Default
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<Address> addresses = new HashSet<>();
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "account_has_role",
+        joinColumns = @JoinColumn(name = "account_id"),
+        inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
+    private Set<Role> roles = new HashSet<>();
 
     public void addRole(Role role) {
-        this.userHasRoles.add(
-            UserHasRole.builder()
-                .user(this)
-                .role(role)
-                .build()
-        );
+        this.roles.add(role);
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        List<Role> roleList = this.userHasRoles.stream().map(UserHasRole::getRole).toList();
-        return roleList.stream()
-            .map(role -> new SimpleGrantedAuthority(role.getName()))
+        return this.roles.stream()
+            .map(role -> new SimpleGrantedAuthority(role.getCode()))
             .collect(Collectors.toSet());
     }
 
@@ -96,7 +95,7 @@ public class Account implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return this.userStatus == UserStatus.ACTIVE;
+        return this.status == AccountStatus.ACTIVE;
     }
 
 }

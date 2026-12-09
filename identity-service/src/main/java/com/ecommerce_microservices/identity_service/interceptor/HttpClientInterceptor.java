@@ -14,8 +14,8 @@ import java.io.IOException;
 @Component
 public class HttpClientInterceptor implements ClientHttpRequestInterceptor {
 
-    @Override
     @NonNull
+    @Override
     public ClientHttpResponse intercept(
         @NonNull HttpRequest request,
         byte @NonNull [] body,

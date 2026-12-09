@@ -1,5 +1,6 @@
 package com.ecommerce_microservices.notification_service.exception;
 
+import com.ecommerce_microservices.notification_service.dto.response.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;

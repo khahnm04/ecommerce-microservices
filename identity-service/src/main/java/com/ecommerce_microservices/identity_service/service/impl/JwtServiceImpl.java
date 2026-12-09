@@ -1,7 +1,7 @@
 package com.ecommerce_microservices.identity_service.service.impl;
 
 import com.ecommerce_microservices.identity_service.exception.ErrorCode;
-import com.ecommerce_microservices.identity_service.exception.UserServiceException;
+import com.ecommerce_microservices.identity_service.exception.IdentityServiceException;
 import com.ecommerce_microservices.identity_service.enums.TokenType;
 import com.ecommerce_microservices.identity_service.dto.internal.TokenDetails;
 import com.ecommerce_microservices.identity_service.service.JwtService;
@@ -33,7 +33,7 @@ public class JwtServiceImpl implements JwtService {
     private final RedisTokenService redisTokenService;
 
     @Override
-    public String generateAccessToken(String userId, Set<String> roles) {
+    public String generateAccessToken(UUID accountId, Set<String> roles) {
         // Header
         JWSHeader header = new JWSHeader(JWSAlgorithm.HS512);
 
@@ -42,7 +42,7 @@ public class JwtServiceImpl implements JwtService {
         String jwtId = UUID.randomUUID().toString();
 
         JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-            .subject(userId)
+            .subject(String.valueOf(accountId))
             .issuer(JWT_ISSUER)
             .claim(ROLES, roles)
             .issueTime(issueTime)
@@ -59,13 +59,13 @@ public class JwtServiceImpl implements JwtService {
         try {
             jwsObject.sign(new MACSigner(secretKey));
         } catch (JOSEException e) {
-            throw new UserServiceException(ErrorCode.TOKEN_GENERATION_FAILED);
+            throw new IdentityServiceException(ErrorCode.TOKEN_GENERATION_FAILED);
         }
         return jwsObject.serialize();
     }
 
     @Override
-    public TokenDetails generateRefreshToken(String userId) {
+    public TokenDetails generateRefreshToken(UUID accountId) {
         JWSHeader header = new JWSHeader(JWSAlgorithm.HS512);
 
         Date issueTime = new Date();
@@ -74,7 +74,7 @@ public class JwtServiceImpl implements JwtService {
         String jwtId = UUID.randomUUID().toString();
 
         JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-            .subject(userId)
+            .subject(String.valueOf(accountId))
             .issuer(JWT_ISSUER)
             .issueTime(issueTime)
             .expirationTime(expiredTime)
@@ -90,7 +90,7 @@ public class JwtServiceImpl implements JwtService {
         try {
             jwsObject.sign(new MACSigner(secretKey));
         } catch (JOSEException e) {
-            throw new UserServiceException(ErrorCode.TOKEN_GENERATION_FAILED);
+            throw new IdentityServiceException(ErrorCode.TOKEN_GENERATION_FAILED);
         }
         String token = jwsObject.serialize();
         return TokenDetails.builder()
@@ -106,17 +106,17 @@ public class JwtServiceImpl implements JwtService {
         Date expiration = signedJWT.getJWTClaimsSet().getExpirationTime();
 
         if(expiration.before(new Date())) {
-            throw new UserServiceException(ErrorCode.TOKEN_EXPIRED);
+            throw new IdentityServiceException(ErrorCode.TOKEN_EXPIRED);
         }
 
         boolean verify = signedJWT.verify(new MACVerifier(secretKey));
         if(!verify) {
-            throw new UserServiceException(ErrorCode.TOKEN_INVALID);
+            throw new IdentityServiceException(ErrorCode.TOKEN_INVALID);
         }
 
         String jwtId = signedJWT.getJWTClaimsSet().getJWTID();
         if(redisTokenService.existsByJwtId(jwtId)) {
-            throw new UserServiceException(ErrorCode.TOKEN_INVALID);
+            throw new IdentityServiceException(ErrorCode.TOKEN_INVALID);
         }
         return signedJWT;
     }
