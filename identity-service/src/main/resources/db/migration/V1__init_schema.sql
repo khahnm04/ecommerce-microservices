@@ -27,11 +27,10 @@ CREATE TABLE roles (
     deleted_at   TIMESTAMPTZ
 );
 
-CREATE TABLE account_roles (
-    id          UUID PRIMARY KEY DEFAULT uuidv7(),
+CREATE TABLE account_has_role (
     account_id  UUID NOT NULL,
     role_id     UUID NOT NULL,
-    UNIQUE (account_id, role_id),
+    PRIMARY KEY (account_id, role_id),
     FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE CASCADE,
     FOREIGN KEY (role_id) REFERENCES roles (id) ON DELETE RESTRICT
 );
@@ -46,11 +45,10 @@ CREATE TABLE permissions (
     deleted_at  TIMESTAMPTZ
 );
 
-CREATE TABLE role_permissions (
-    id             UUID PRIMARY KEY DEFAULT uuidv7(),
+CREATE TABLE role_has_permission (
     role_id        UUID NOT NULL,
     permission_id  UUID NOT NULL,
-    UNIQUE (role_id, permission_id),
+    PRIMARY KEY (role_id, permission_id),
     FOREIGN KEY (role_id) REFERENCES roles (id) ON DELETE CASCADE,
     FOREIGN KEY (permission_id) REFERENCES permissions (id) ON DELETE RESTRICT
 );

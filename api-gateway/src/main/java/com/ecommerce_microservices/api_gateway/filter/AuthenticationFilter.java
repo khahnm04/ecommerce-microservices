@@ -34,8 +34,8 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
     private final AuthenticationClient authenticationClient;
 
     private static final List<PublicEndpoint> PUBLIC_ENDPOINTS = List.of(
-        new PublicEndpoint("/api/v1/users", HttpMethod.POST),
         new PublicEndpoint("/api/v1/auth/login", HttpMethod.POST),
+        new PublicEndpoint("/api/v1/auth/register", HttpMethod.POST),
         new PublicEndpoint("/api/v1/auth/refresh-token", HttpMethod.POST),
         new PublicEndpoint("/api/v1/auth/introspect", HttpMethod.POST),
         new PublicEndpoint("/api/v1/search/**", HttpMethod.GET),

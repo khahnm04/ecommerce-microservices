@@ -1,5 +1,8 @@
 package com.ecommerce_microservices.notification_service.configuration;
 
+import com.ecommerce_microservices.notification_service.security.CustomAccessDeniedHandler;
+import com.ecommerce_microservices.notification_service.security.CustomAuthenticationEntryPoint;
+import com.ecommerce_microservices.notification_service.security.CustomJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;

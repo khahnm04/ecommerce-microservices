@@ -5,12 +5,13 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jwt.SignedJWT;
 import java.text.ParseException;
 import java.util.Set;
+import java.util.UUID;
 
 public interface JwtService {
 
-    String generateAccessToken(String userId, Set<String> roles);
+    String generateAccessToken(UUID accountId, Set<String> roles);
 
-    TokenDetails generateRefreshToken(String userId);
+    TokenDetails generateRefreshToken(UUID accountId);
 
     SignedJWT validateToken(String token) throws ParseException, JOSEException;
 

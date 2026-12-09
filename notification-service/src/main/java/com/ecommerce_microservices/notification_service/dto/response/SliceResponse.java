@@ -1,22 +1,19 @@
 package com.ecommerce_microservices.notification_service.dto.response;
 
-import lombok.*;
-import java.util.Collections;
+import lombok.Builder;
 import java.util.List;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
 @Builder
-public class SliceResponse<T>{
+public record SliceResponse<T>(
 
-    private int currentPage;
-    private int pageSize;
-    private boolean hasNext;
-    private boolean isLast;
+    int currentPage,
+    int pageSize,
+    boolean hasNext,
+    boolean isLast,
+    List<T> content
 
-    @Builder.Default
-    private List<T> content = Collections.emptyList();
-
+) {
+    public SliceResponse {
+        content = content == null ? List.of() : content;
+    }
 }
