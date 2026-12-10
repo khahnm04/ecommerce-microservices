@@ -1,6 +1,7 @@
 package com.ecommerce_microservices.identity_service.configuration;
 
 import com.ecommerce_microservices.identity_service.client.MediaClient;
+import com.ecommerce_microservices.identity_service.client.UserClient;
 import com.ecommerce_microservices.identity_service.interceptor.HttpClientInterceptor;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.web.service.invoker.HttpServiceProxyFactory;
@@ -31,16 +32,24 @@ public class HttpClientConfiguration {
 
     @Bean
     public MediaClient mediaClient() {
+        return createClient("http://MEDIA-SERVICE", MediaClient.class);
+    }
+
+    @Bean
+    public UserClient userClient() {
+        return createClient("http://USER-SERVICE", UserClient.class);
+    }
+
+    private <T> T createClient(String baseUrl, Class<T> clientType) {
         RestClient restClient = builder()
-            .baseUrl("http://MEDIA-SERVICE")
+            .baseUrl(baseUrl)
             .requestInterceptor(httpClientInterceptor)
             .build();
 
-        HttpServiceProxyFactory factory = HttpServiceProxyFactory
+        return HttpServiceProxyFactory
             .builderFor(RestClientAdapter.create(restClient))
-            .build();
-
-        return factory.createClient(MediaClient.class);
+            .build()
+            .createClient(clientType);
     }
 
 }
