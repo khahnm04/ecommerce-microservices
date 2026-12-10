@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +25,15 @@ public class PermissionServiceImpl implements PermissionService {
         return permissions.stream()
             .map(permissionMapper::toPermissionResponse)
             .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<String> getPermissionCodes(UUID accountId, boolean isAdmin) {
+        if (isAdmin) {
+            return permissionRepository.findAllCodes();
+        }
+        return permissionRepository.findCodesByAccountId(accountId);
     }
 
 }
