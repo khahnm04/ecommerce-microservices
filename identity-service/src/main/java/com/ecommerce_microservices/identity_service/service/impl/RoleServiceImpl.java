@@ -1,15 +1,20 @@
 package com.ecommerce_microservices.identity_service.service.impl;
 
-import com.ecommerce_microservices.identity_service.dto.request.UpdateRoleRequest;
-import com.ecommerce_microservices.identity_service.dto.response.*;
 import com.ecommerce_microservices.identity_service.exception.ErrorCode;
 import com.ecommerce_microservices.identity_service.exception.IdentityServiceException;
 import com.ecommerce_microservices.identity_service.entity.Role;
 import com.ecommerce_microservices.identity_service.entity.Permission;
 import com.ecommerce_microservices.identity_service.dto.request.RoleSearchRequest;
 import com.ecommerce_microservices.identity_service.dto.request.CreateRoleRequest;
+import com.ecommerce_microservices.identity_service.dto.request.UpdateRoleRequest;
+import com.ecommerce_microservices.identity_service.dto.response.PageResponse;
+import com.ecommerce_microservices.identity_service.dto.response.RoleDetailResponse;
+import com.ecommerce_microservices.identity_service.dto.response.RolePageResponse;
+import com.ecommerce_microservices.identity_service.dto.response.CreateRoleResponse;
+import com.ecommerce_microservices.identity_service.dto.response.UpdateRoleResponse;
 import com.ecommerce_microservices.identity_service.mapper.RoleMapper;
 import com.ecommerce_microservices.identity_service.mapper.PermissionMapper;
+import com.ecommerce_microservices.identity_service.service.PermissionCacheService;
 import com.ecommerce_microservices.identity_service.service.RoleService;
 import com.ecommerce_microservices.identity_service.repository.RoleRepository;
 import com.ecommerce_microservices.identity_service.repository.PermissionRepository;
@@ -36,6 +41,7 @@ public class RoleServiceImpl implements RoleService {
 
     private final RoleMapper roleMapper;
     private final PermissionMapper permissionMapper;
+    private final PermissionCacheService permissionCacheService;
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
 
@@ -81,7 +87,7 @@ public class RoleServiceImpl implements RoleService {
         List<Permission> permissions = permissionRepository.findAllById(request.permissions());
         permissions.forEach(role::addPermission);
         try {
-            role = roleRepository.save(role);
+            role = roleRepository.saveAndFlush(role);
         } catch (DataIntegrityViolationException exception) {
             log.warn("Role creation failed, duplicate entry: code={}", role.getCode());
             throw new IdentityServiceException(ErrorCode.ROLE_ALREADY_EXISTS);
@@ -98,10 +104,18 @@ public class RoleServiceImpl implements RoleService {
     public UpdateRoleResponse updateRole(UUID id, UpdateRoleRequest request) {
         Role role = getRoleById(id);
         roleMapper.updateRole(role, request);
-        List<Permission> permissions = permissionRepository.findAllById(request.permissions());
 
+        try {
+            role = roleRepository.saveAndFlush(role);
+        } catch (DataIntegrityViolationException exception) {
+            log.warn("Role update failed, duplicate entry: code={}", role.getCode());
+            throw new IdentityServiceException(ErrorCode.ROLE_ALREADY_EXISTS);
+        }
+
+        List<Permission> permissions = permissionRepository.findAllById(request.permissions());
         role.getPermissions().retainAll(permissions);
         role.getPermissions().addAll(permissions);
+        permissionCacheService.evictAll();
 
         return roleMapper.toUpdateRoleResponse(role).toBuilder()
             .permissions(permissions.stream()
@@ -115,6 +129,7 @@ public class RoleServiceImpl implements RoleService {
     public void restoreRole(UUID id) {
         Role role = getSoftDeletedRoleById(id);
         role.setDeletedAt(null);
+        permissionCacheService.evictAll();
     }
 
     @Override
@@ -122,6 +137,7 @@ public class RoleServiceImpl implements RoleService {
     public void softDeleteRole(UUID id) {
         Role role = getRoleById(id);
         role.setDeletedAt(Instant.now());
+        permissionCacheService.evictAll();
     }
 
     @Override
@@ -129,6 +145,7 @@ public class RoleServiceImpl implements RoleService {
     public void hardDeleteRole(UUID id) {
         Role role = getSoftDeletedRoleById(id);
         roleRepository.delete(role);
+        permissionCacheService.evictAll();
     }
 
     private Role getRoleById(UUID id) {

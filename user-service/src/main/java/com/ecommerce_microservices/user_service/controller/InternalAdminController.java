@@ -14,7 +14,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/internal/${api.prefix}/admins")
+@RequestMapping("/internal/api/v1/admins")
 @RequiredArgsConstructor
 public class InternalAdminController {
 

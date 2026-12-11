@@ -67,6 +67,11 @@ public class AccountServiceImpl implements AccountService {
         }
 
         return accountMapper.toCreateAccountAdminResponse(account).toBuilder()
+            .accountId(account.getId())
+            .fullName(request.fullName())
+            .dateOfBirth(request.dateOfBirth())
+            .avatar(request.avatar())
+            .gender(request.gender())
             .roles(roles.stream()
                 .map(Role::getCode)
                 .collect(Collectors.toSet()))

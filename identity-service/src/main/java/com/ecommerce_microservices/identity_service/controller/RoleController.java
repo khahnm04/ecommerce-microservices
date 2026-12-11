@@ -46,7 +46,7 @@ public class RoleController {
         var data = roleService.getRoleDetailById(id);
         return ApiResponse.<RoleDetailResponse>builder()
             .code(HttpStatus.OK.value())
-            .message("")
+            .message("Role details retrieved successfully")
             .data(data)
             .build();
     }
@@ -61,7 +61,7 @@ public class RoleController {
         var data = roleService.getAllRoles(page, size, request);
         return ApiResponse.<PageResponse<RolePageResponse>>builder()
             .code(HttpStatus.OK.value())
-            .message("")
+            .message("Roles retrieved successfully")
             .data(data)
             .build();
     }
@@ -75,7 +75,7 @@ public class RoleController {
         var data = roleService.createRole(request);
         return ApiResponse.<CreateRoleResponse>builder()
             .code(HttpStatus.CREATED.value())
-            .message("")
+            .message("Role created successfully")
             .data(data)
             .build();
     }
@@ -89,7 +89,7 @@ public class RoleController {
         var data = roleService.updateRole(id, request);
         return ApiResponse.<UpdateRoleResponse>builder()
             .code(HttpStatus.OK.value())
-            .message("")
+            .message("Role updated successfully")
             .data(data)
             .build();
     }
@@ -102,7 +102,7 @@ public class RoleController {
         roleService.restoreRole(id);
         return ApiResponse.<Void>builder()
             .code(HttpStatus.OK.value())
-            .message("")
+            .message("=Role restored successfully")
             .build();
     }
 
@@ -114,7 +114,7 @@ public class RoleController {
         roleService.softDeleteRole(id);
         return ApiResponse.<Void>builder()
             .code(HttpStatus.OK.value())
-            .message("")
+            .message("Role soft deleted successfully")
             .build();
     }
 
@@ -126,9 +126,8 @@ public class RoleController {
         roleService.hardDeleteRole(id);
         return ApiResponse.<Void>builder()
             .code(HttpStatus.OK.value())
-            .message("")
+            .message("Role deleted successfully")
             .build();
     }
 
 }
-

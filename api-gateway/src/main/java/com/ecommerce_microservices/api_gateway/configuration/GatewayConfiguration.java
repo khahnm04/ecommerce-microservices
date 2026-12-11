@@ -12,7 +12,7 @@ public class GatewayConfiguration {
     public RouteLocator routeLocator(RouteLocatorBuilder builder) {
         return builder.routes()
             .route("identity-service", predicateSpec -> predicateSpec
-                .path("/api/v1/auth/**", "/api/v1/permissions/**", "/api/v1/roles/**")
+                .path("/api/v1/auth/**", "/api/v1/accounts/**", "/api/v1/roles/**", "/api/v1/permissions/**")
                 .uri("lb://IDENTITY-SERVICE")
             )
             .route("product-service", predicateSpec -> predicateSpec

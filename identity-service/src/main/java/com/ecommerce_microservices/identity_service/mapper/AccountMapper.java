@@ -17,6 +17,7 @@ public interface AccountMapper {
     Account toAccount(RegisterRequest request);
 
     @Mapping(target = "password", ignore = true)
+    @Mapping(target = "roles", ignore = true)
     Account toAccount(CreateAccountAdminRequest request);
 
     RegisterResponse toRegisterResponse(Account account);

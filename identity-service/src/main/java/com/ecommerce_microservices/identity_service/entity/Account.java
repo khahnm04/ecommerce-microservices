@@ -54,6 +54,10 @@ public class Account extends BaseEntity implements UserDetails {
     private Instant lastLoginAt;
 
     @Builder.Default
+    @Column(name = "email_verified", nullable = false)
+    boolean emailVerified = false;
+
+    @Builder.Default
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "account_has_role",

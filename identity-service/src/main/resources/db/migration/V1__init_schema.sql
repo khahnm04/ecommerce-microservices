@@ -6,15 +6,16 @@ CREATE TYPE account_status AS ENUM (
 );
 
 CREATE TABLE accounts (
-    id             UUID PRIMARY KEY DEFAULT uuidv7(),
-    email          VARCHAR(255) NOT NULL UNIQUE,
-    phone_number   VARCHAR(20) UNIQUE,
-    password       VARCHAR(500),
-    status         account_status NOT NULL DEFAULT 'ACTIVE',
-    last_login_at  TIMESTAMPTZ,
-    created_at     TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at     TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    deleted_at     TIMESTAMPTZ
+    id              UUID PRIMARY KEY DEFAULT uuidv7(),
+    email           VARCHAR(255) NOT NULL UNIQUE,
+    phone_number    VARCHAR(20) UNIQUE,
+    password        VARCHAR(500),
+    status          account_status NOT NULL DEFAULT 'ACTIVE',
+    last_login_at   TIMESTAMPTZ,
+    email_verified  BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at      TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    deleted_at      TIMESTAMPTZ
 );
 
 CREATE TABLE roles (

@@ -10,7 +10,7 @@ public final class RoleSpecification {
     private static final String NAME = "name";
     private static final String CODE = "code";
     private static final String DESCRIPTION = "code";
-    private static final String IS_DELETED = "isDeleted";
+    private static final String DELETED_AT = "deletedAt";
     private static final String UPDATED_AT = "updatedAt";
 
     private RoleSpecification() {
@@ -32,7 +32,9 @@ public final class RoleSpecification {
         if (isDeleted == null) {
             return (_, _, cb) -> cb.conjunction();
         }
-        return (root, _, cb) -> cb.equal(root.get(IS_DELETED), isDeleted);
+        return (root, _, cb) -> isDeleted
+            ? cb.isNotNull(root.get(DELETED_AT))
+            : cb.isNull(root.get(DELETED_AT));
     }
 
     public static Specification<Role> dateBetween(Instant startDate, Instant endDate) {

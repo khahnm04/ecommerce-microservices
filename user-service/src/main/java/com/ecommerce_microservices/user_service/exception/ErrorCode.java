@@ -12,6 +12,7 @@ public enum ErrorCode {
     EXTERNAL_SERVICE_ERROR(502, "Failed to communicate with external service", HttpStatus.BAD_GATEWAY),
     UNAUTHORIZED(401, "Unauthorized", HttpStatus.UNAUTHORIZED),
     FORBIDDEN(403, "Forbidden", HttpStatus.FORBIDDEN),
+    CONTENT_TOO_LARGE(413, "The uploaded file is too large (maximum 8MB).", HttpStatus.CONTENT_TOO_LARGE),
     ;
 
     private final int code;

@@ -35,7 +35,7 @@ public class AccountController {
     @PostMapping("/admins")
     @ResponseStatus(HttpStatus.CREATED)
     // @PreAuthorize("hasAuthority('admin:create')")
-    ApiResponse<CreateAccountAdminResponse> createAccount(
+    ApiResponse<CreateAccountAdminResponse> createAccountAdmin(
         @Valid @RequestBody CreateAccountAdminRequest request
     ) {
         var data = accountService.createAccountAdmin(request);
