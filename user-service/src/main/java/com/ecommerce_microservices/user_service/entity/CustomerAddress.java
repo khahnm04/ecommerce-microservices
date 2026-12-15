@@ -1,6 +1,8 @@
 package com.ecommerce_microservices.user_service.entity;
 
 import com.ecommerce_microservices.user_service.enums.AddressType;
+import org.hibernate.annotations.DynamicInsert;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import jakarta.persistence.ManyToOne;
@@ -22,6 +24,8 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Builder
+@DynamicInsert
+@DynamicUpdate
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "customer_addresses")

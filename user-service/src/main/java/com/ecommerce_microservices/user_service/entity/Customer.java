@@ -1,9 +1,13 @@
 package com.ecommerce_microservices.user_service.entity;
 
 import com.ecommerce_microservices.user_service.enums.GenderType;
-import com.ecommerce_microservices.user_service.enums.AccountStatus;
+import org.hibernate.annotations.DynamicInsert;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Entity;
@@ -15,25 +19,21 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDate;
-import java.util.UUID;
 
 @Entity
 @Getter
 @Setter
 @Builder
+@DynamicInsert
+@DynamicUpdate
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "customers")
 public class Customer extends BaseEntity {
 
-    @Column(name = "account_id", nullable = false, unique = true)
-    private UUID accountId;
-
-    @Column(name = "email", nullable = false, unique = true)
-    private String email;
-
-    @Column(name = "phone_number", unique = true, length = 20)
-    private String phoneNumber;
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "account_id", nullable = false, unique = true)
+    private Account account;
 
     @Column(name = "full_name", nullable = false)
     private String fullName;
@@ -55,11 +55,5 @@ public class Customer extends BaseEntity {
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "gender", nullable = false)
     private GenderType gender = GenderType.OTHER;
-
-    @Builder.Default
-    @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "status", nullable = false)
-    private AccountStatus status = AccountStatus.ACTIVE;
 
 }

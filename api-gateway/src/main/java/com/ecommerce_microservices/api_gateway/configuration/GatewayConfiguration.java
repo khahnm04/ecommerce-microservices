@@ -11,9 +11,9 @@ public class GatewayConfiguration {
     @Bean
     public RouteLocator routeLocator(RouteLocatorBuilder builder) {
         return builder.routes()
-            .route("identity-service", predicateSpec -> predicateSpec
-                .path("/api/v1/auth/**", "/api/v1/accounts/**", "/api/v1/roles/**", "/api/v1/permissions/**")
-                .uri("lb://IDENTITY-SERVICE")
+            .route("user-service", predicateSpec -> predicateSpec
+                .path("/api/v1/auth/**", "/api/v1/permissions/**", "/api/v1/roles/**", "/api/v1/admins/**", "/api/v1/customers/**")
+                .uri("lb://USER-SERVICE")
             )
             .route("product-service", predicateSpec -> predicateSpec
                 .path("/api/v1/categories/**", "/api/v1/products/**")
