@@ -2,9 +2,13 @@ package com.ecommerce_microservices.user_service.dto.response;
 
 import com.ecommerce_microservices.user_service.enums.GenderType;
 import com.ecommerce_microservices.user_service.enums.AccountStatus;
+import lombok.Builder;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Set;
 import java.util.UUID;
 
+@Builder(toBuilder = true)
 public record CreateAdminResponse(
 
     UUID id,
@@ -15,6 +19,10 @@ public record CreateAdminResponse(
     LocalDate dateOfBirth,
     String avatar,
     GenderType gender,
-    AccountStatus status
+    AccountStatus status,
+    Set<String> roles,
+    Instant createdAt,
+    Instant updatedAt,
+    Instant deletedAt
 
 ) {}

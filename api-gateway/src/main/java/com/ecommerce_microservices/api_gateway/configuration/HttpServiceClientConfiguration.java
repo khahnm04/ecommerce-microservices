@@ -20,7 +20,7 @@ public class HttpServiceClientConfiguration {
     @Bean
     public AuthenticationClient authenticationClient(WebClient.Builder webClientBuilder) {
         WebClient webClient = webClientBuilder
-            .baseUrl("lb://IDENTITY-SERVICE")
+            .baseUrl("lb://USER-SERVICE")
             .build();
 
         HttpServiceProxyFactory factory = HttpServiceProxyFactory

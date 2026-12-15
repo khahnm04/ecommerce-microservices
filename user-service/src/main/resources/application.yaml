@@ -1,5 +1,5 @@
 server:
-  port: 8081
+  port: 8080
 
 api:
   prefix: /api/v1
@@ -14,7 +14,7 @@ spring:
       max-file-size: 8MB
       max-request-size: 10MB
   datasource:
-    url: jdbc:postgresql://localhost:5433/user_service
+    url: jdbc:postgresql://localhost:5433/user_service?reWriteBatchedInserts=true
     username: root
     password: root
     driver-class-name: org.postgresql.Driver
@@ -43,6 +43,9 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+jwt:
+  secret-key: ${SECRET_KEY}
 
 eureka:
   instance:

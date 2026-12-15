@@ -1,8 +1,6 @@
 package com.ecommerce_microservices.user_service.service;
 
-import com.ecommerce_microservices.user_service.client.IdentityClient;
-import com.ecommerce_microservices.user_service.exception.ErrorCode;
-import com.ecommerce_microservices.user_service.exception.UserServiceException;
+import com.ecommerce_microservices.user_service.repository.PermissionRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -16,15 +14,14 @@ import java.util.UUID;
 @Slf4j(topic = "PERMISSION-CACHE-SERVICE")
 public class PermissionCacheService {
 
-    private final IdentityClient identityClient;
+    private final PermissionRepository permissionRepository;
 
     @Cacheable(cacheNames = "admin_perms", key = "#accountId")
     public List<String> getPermissions(UUID accountId, boolean isAdmin) {
-        var permissionCodes = identityClient.getPermissionCodes(accountId, isAdmin);
-        if(permissionCodes == null || permissionCodes.code() != 200 || permissionCodes.data() == null) {
-            throw new UserServiceException(ErrorCode.EXTERNAL_SERVICE_ERROR);
+        if (isAdmin) {
+            return permissionRepository.findAllCodes();
         }
-        return permissionCodes.data();
+        return permissionRepository.findCodesByAccountId(accountId);
     }
 
     @CacheEvict(cacheNames = "admin_perms", key = "#accountId")
