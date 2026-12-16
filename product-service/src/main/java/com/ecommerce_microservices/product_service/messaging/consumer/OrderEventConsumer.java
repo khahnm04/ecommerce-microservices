@@ -25,13 +25,13 @@ public class OrderEventConsumer {
     public void consumeOrderCreatedEvent(OrderCreatedEvent event) {
         log.info("Processing deduct stock for orderId: {}", event.getOrderId());
 
-        event.getItems().forEach(item -> {
-            int result = productRepository.deductStock(item.getProductId(), item.getQuantity());
-            if (result == 0) {
-                log.error("Failed to deduct stock for order item: {}", item);
-                throw new ProductServiceException(ErrorCode.INSUFFICIENT_STOCK);
-            }
-        });
+//        event.getItems().forEach(item -> {
+//            int result = productRepository.deductStock(item.getProductId(), item.getQuantity());
+//            if (result == 0) {
+//                log.error("Failed to deduct stock for order item: {}", item);
+//                throw new ProductServiceException(ErrorCode.INSUFFICIENT_STOCK);
+//            }
+//        });
 
         log.info("Stock deducted successfully for orderId: {}", event.getOrderId());
     }

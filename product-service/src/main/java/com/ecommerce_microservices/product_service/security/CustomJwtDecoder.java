@@ -1,4 +1,4 @@
-package com.ecommerce_microservices.product_service.configuration;
+package com.ecommerce_microservices.product_service.security;
 
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.JwtDecoder;

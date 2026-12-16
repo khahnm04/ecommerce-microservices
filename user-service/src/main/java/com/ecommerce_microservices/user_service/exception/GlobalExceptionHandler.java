@@ -39,7 +39,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(UserServiceException.class)
-    public ResponseEntity<ErrorResponse> handlerFLearningException(
+    public ResponseEntity<ErrorResponse> handlerUserServiceException(
         UserServiceException exception,
         WebRequest request
     ) {

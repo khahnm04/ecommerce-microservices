@@ -6,17 +6,18 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import java.util.UUID;
 
 @Repository
-public interface ProductRepository extends JpaRepository<Product, String>, JpaSpecificationExecutor<Product> {
+public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpecificationExecutor<Product> {
 
-    @Modifying
-    @Query("""
-        UPDATE Product p
-        SET p.quantity = p.quantity - :quantity
-        WHERE p.id = :productId
-        AND p.quantity >= :quantity
-    """)
-    int deductStock(String productId, int quantity);
+//    @Modifying
+//    @Query("""
+//        UPDATE Product p
+//        SET p.quantity = p.quantity - :quantity
+//        WHERE p.id = :productId
+//        AND p.quantity >= :quantity
+//    """)
+//    int deductStock(String productId, int quantity);
 
 }

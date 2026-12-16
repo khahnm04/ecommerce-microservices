@@ -1,4 +1,4 @@
-package com.ecommerce_microservices.product_service.exception;
+package com.ecommerce_microservices.product_service.dto.response;
 
 import lombok.Builder;
 

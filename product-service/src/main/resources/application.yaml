@@ -1,19 +1,39 @@
 server:
   port: 8081
 
+api:
+  prefix: /api/v1
+
 spring:
   application:
     name: product-service
-
+    config:
+      import: "optional:file:./product-service/.env[.properties]"
   datasource:
-    url: jdbc:postgresql://localhost:5433/product_service
+    url: jdbc:postgresql://localhost:5433/product_service?reWriteBatchedInserts=true
     username: root
     password: root
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+    properties:
+      hibernate:
+        default_schema: public
+        jdbc:
+          batch_size: 100
+        order_inserts: true
+        order_updates: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: localhost
+      port: 6379
 
   kafka:
     bootstrap-servers: localhost:9094
