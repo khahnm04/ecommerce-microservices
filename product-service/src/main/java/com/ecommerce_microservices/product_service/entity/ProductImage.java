@@ -12,7 +12,6 @@ import lombok.Setter;
 public class ProductImage {
 
     private String url;
-    private Boolean isPrimary;
     private Integer displayOrder;
 
 }

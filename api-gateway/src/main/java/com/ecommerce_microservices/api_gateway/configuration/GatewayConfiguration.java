@@ -16,7 +16,7 @@ public class GatewayConfiguration {
                 .uri("lb://USER-SERVICE")
             )
             .route("product-service", predicateSpec -> predicateSpec
-                .path("/api/v1/categories/**", "/api/v1/products/**")
+                .path("/api/v1/categories/**", "/api/v1/attributes/**", "/api/v1/products/**")
                 .uri("lb://PRODUCT-SERVICE")
             )
             .route("search-service", predicateSpec -> predicateSpec

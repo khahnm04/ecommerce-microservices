@@ -1,6 +1,6 @@
-package com.ecommerce_microservices.product_service.configuration;
+package com.ecommerce_microservices.product_service.security;
 
-import com.ecommerce_microservices.product_service.exception.ErrorResponse;
+import com.ecommerce_microservices.product_service.dto.response.ErrorResponse;
 import com.ecommerce_microservices.product_service.exception.ErrorCode;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -10,7 +10,6 @@ import org.jspecify.annotations.NonNull;
 import tools.jackson.databind.json.JsonMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.ServletException;
 import lombok.RequiredArgsConstructor;
 import java.io.IOException;
 
@@ -25,7 +24,7 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
         @NonNull HttpServletRequest request,
         @NonNull HttpServletResponse response,
         @NonNull AccessDeniedException accessDeniedException
-    ) throws IOException, ServletException {
+    ) throws IOException {
         ErrorCode errorCode = ErrorCode.FORBIDDEN;
         response.setStatus(errorCode.getCode());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);

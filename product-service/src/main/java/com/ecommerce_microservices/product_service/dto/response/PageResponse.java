@@ -1,27 +1,38 @@
 package com.ecommerce_microservices.product_service.dto.response;
 
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
-import java.io.Serializable;
-import java.util.Collections;
+import org.springframework.data.domain.Page;
 import java.util.List;
 
-@Getter
-@Setter
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class PageResponse<T> implements Serializable {
+public record PageResponse<T>(
 
-    private int currentPage;
-    private int pageSize;
-    private int totalPages;
-    private long totalElements;
+    List<T> content,
+    int page,
+    int size,
+    long totalElements,
+    int totalPages,
+    boolean first,
+    boolean last,
+    boolean hasNext,
+    boolean hasPrevious
 
-    @Builder.Default
-    private List<T> content = Collections.emptyList();
+) {
+
+    public static <T> PageResponse<T> fromPage(Page<?> page, List<T> content) {
+        return new PageResponse<>(
+            content,
+            page.getNumber(),
+            page.getSize(),
+            page.getTotalElements(),
+            page.getTotalPages(),
+            page.isFirst(),
+            page.isLast(),
+            page.hasNext(),
+            page.hasPrevious()
+        );
+    }
+
+    public static <T> PageResponse<T> from(Page<T> page) {
+        return fromPage(page, page.getContent());
+    }
 
 }

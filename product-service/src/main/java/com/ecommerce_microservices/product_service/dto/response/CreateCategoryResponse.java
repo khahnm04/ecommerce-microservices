@@ -1,16 +1,23 @@
 package com.ecommerce_microservices.product_service.dto.response;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.Builder;
+import com.ecommerce_microservices.product_service.enums.CategoryStatus;
 import java.time.Instant;
+import java.util.UUID;
+import lombok.Builder;
 
 @Builder
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public record CreateCategoryResponse(
 
-    String id,
+    UUID id,
+    UUID parentId,
     String name,
+    String slug,
+    String icon,
+    String avatar,
     String description,
-    Instant createdAt
+    CategoryStatus status,
+    Instant createdAt,
+    Instant updatedAt,
+    Instant deletedAt
 
 ) {}
