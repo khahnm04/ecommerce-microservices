@@ -53,11 +53,13 @@ CREATE TABLE product_categories (
 );
 
 CREATE TABLE attributes (
-    id          UUID PRIMARY KEY DEFAULT uuidv7(),
-    name        VARCHAR(255) NOT NULL UNIQUE,
-    created_at  TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at  TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    deleted_at  TIMESTAMPTZ
+    id           UUID PRIMARY KEY DEFAULT uuidv7(),
+    code         VARCHAR(50) NOT NULL UNIQUE,
+    name         VARCHAR(255) NOT NULL,
+    description  VARCHAR(500) NOT NULL,
+    created_at   TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    deleted_at   TIMESTAMPTZ
 );
 
 CREATE TABLE attribute_values (

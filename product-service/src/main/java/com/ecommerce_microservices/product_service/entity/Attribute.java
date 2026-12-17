@@ -27,15 +27,21 @@ import java.util.Set;
 @Table(name = "attributes")
 public class Attribute extends BaseEntity {
 
-    @Column(name = "name", nullable = false, unique = true)
+    @Column(name = "code", nullable = false, unique = true)
+    private String code;
+
+    @Column(name = "name", nullable = false)
     private String name;
 
-    @Builder.Default
-    @OneToMany(mappedBy = "attribute", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<AttributeValue> values = new HashSet<>();
+    @Column(name = "description", nullable = false, length = 500)
+    private String description;
 
-    public void addValue(AttributeValue value) {
-        this.values.add(value);
+    @Builder.Default
+    @OneToMany(mappedBy = "attribute", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private Set<AttributeValue> attributeValues = new HashSet<>();
+
+    public void addAttributeValue(AttributeValue value) {
+        this.attributeValues.add(value);
         value.setAttribute(this);
     }
 
