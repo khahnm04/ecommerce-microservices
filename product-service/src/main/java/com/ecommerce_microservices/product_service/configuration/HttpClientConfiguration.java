@@ -30,7 +30,7 @@ public class HttpClientConfiguration {
     }
 
     @Bean
-    public UserClient mediaClient(RestClient.Builder builder) {
+    public UserClient mediaClient(@LoadBalanced RestClient.Builder builder) {
         RestClient restClient = builder
             .baseUrl("http://USER-SERVICE")
             .requestInterceptor(httpClientInterceptor)

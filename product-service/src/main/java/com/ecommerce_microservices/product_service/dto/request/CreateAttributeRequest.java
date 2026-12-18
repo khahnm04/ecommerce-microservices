@@ -17,7 +17,7 @@ public record CreateAttributeRequest(
     String description,
 
     @Valid
-    @NotEmpty(message = "Attribute values is required")
+    @NotEmpty(message = "Attribute values are required")
     Set<CreateAttributeValueRequest> attributeValues
 
 ) {

@@ -22,6 +22,7 @@ public enum ErrorCode {
     ATTRIBUTE_NOT_FOUND(404, "Attribute not found", HttpStatus.NOT_FOUND),
     ATTRIBUTE_VALUE_NOT_FOUND(404, "Attribute value not found", HttpStatus.NOT_FOUND),
 
+    PRODUCT_ALREADY_EXISTS(409, "Product already existed", HttpStatus.CONFLICT),
     PRODUCT_NOT_FOUND(404, "Product not found", HttpStatus.NOT_FOUND),
     PRODUCT_ACCESS_DENIED(403, "You do not have permission to access this product", HttpStatus.FORBIDDEN),
     INSUFFICIENT_STOCK(400, "Product is out of stock or insufficient quantity", HttpStatus.BAD_REQUEST),

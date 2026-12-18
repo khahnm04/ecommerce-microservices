@@ -5,18 +5,51 @@ import com.ecommerce_microservices.product_service.entity.ProductImage;
 import lombok.Builder;
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
-@Builder
+@Builder(toBuilder = true)
 public record CreateProductResponse(
 
-    String id,
+    UUID id,
     String name,
+    String slug,
+    BigDecimal priceOld,
+    BigDecimal priceNew,
+    Integer discount,
+    Integer soldCount,
+    BigDecimal ratingAvg,
+    Integer ratingCount,
+    String avatar,
+    Set<ProductImage> images,
     String description,
-    BigDecimal price,
-    Integer quantity,
-    List<ProductImage> images,
+    String content,
     ProductStatus status,
-    Instant createdAt
+    Set<CategoryItem> categories,
+    Set<ProductVariantItem> variants,
+    Instant createdAt,
+    Instant updatedAt,
+    Instant deletedAt
 
-) {}
+) {
+
+    @Builder
+    public record CategoryItem(
+        UUID id,
+        String name,
+        String slug
+    ) {}
+
+    @Builder
+    public record ProductVariantItem(
+        UUID id,
+        String sku,
+        String avatar,
+        BigDecimal priceOld,
+        BigDecimal priceNew,
+        Integer stock,
+        Boolean status,
+        Set<UUID> values
+    ) {}
+
+}
