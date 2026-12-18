@@ -3,7 +3,7 @@ package com.ecommerce_microservices.product_service.mapper;
 import com.ecommerce_microservices.product_service.dto.request.CreateProductRequest;
 import com.ecommerce_microservices.product_service.dto.request.UpdateCategoryRequest;
 import com.ecommerce_microservices.product_service.dto.response.ProductDetailResponse;
-import com.ecommerce_microservices.product_service.dto.response.CategoryPageResponse;
+import com.ecommerce_microservices.product_service.dto.response.ProductPageResponse;
 import com.ecommerce_microservices.product_service.dto.response.CreateProductResponse;
 import com.ecommerce_microservices.product_service.dto.response.UpdateCategoryResponse;
 import com.ecommerce_microservices.product_service.entity.AttributeValue;
@@ -26,6 +26,8 @@ public interface ProductMapper {
     @Mapping(target = "product", ignore = true)
     @Mapping(target = "attributeValues", ignore = true)
     ProductVariant toProductVariant(CreateProductRequest.CreateProductVariantRequest request);
+
+    ProductPageResponse toProductPageResponse(Product product);
 
     @Mapping(target = "categories", ignore = true)
     @Mapping(target = "variants", ignore = true)
