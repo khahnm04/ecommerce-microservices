@@ -8,8 +8,11 @@ import com.ecommerce_microservices.product_service.dto.response.CreateProductRes
 import com.ecommerce_microservices.product_service.dto.response.ProductDetailResponse;
 import com.ecommerce_microservices.product_service.dto.response.ProductStockValidationResponse;
 import java.util.List;
+import java.util.UUID;
 
 public interface ProductService {
+
+    ProductDetailResponse getProductDetailById(UUID id);
 
     CreateProductResponse createProduct(CreateProductRequest request);
 

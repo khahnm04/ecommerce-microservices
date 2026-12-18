@@ -35,6 +35,18 @@ public class ProductController {
 
     private final ProductService productService;
 
+    @GetMapping("/{id}")
+    ApiResponse<ProductDetailResponse> getProductDetailById(
+        @PathVariable UUID id
+    ) {
+        var data = productService.getProductDetailById(id);
+        return ApiResponse.<ProductDetailResponse>builder()
+            .code(HttpStatus.OK.value())
+            .message("Product details retrieved successfully")
+            .data(data)
+            .build();
+    }
+
     @PostMapping
     @PreAuthorize("hasAuthority('product:create')")
     ApiResponse<CreateProductResponse> createProduct(

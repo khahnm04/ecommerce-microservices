@@ -74,7 +74,7 @@ public class Product extends BaseEntity {
     @Builder.Default
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "images", nullable = false, columnDefinition = "jsonb")
-    private List<ProductImage> images = new ArrayList<>();
+    private Set<ProductImage> images = new HashSet<>();
 
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;

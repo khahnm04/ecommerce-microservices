@@ -50,9 +50,18 @@ public class ProductServiceImpl implements ProductService {
     private final AttributeValueRepository attributeValueRepository;
 
     @Override
+    @Transactional(readOnly = true)
+    public ProductDetailResponse getProductDetailById(UUID id) {
+        Product product = getProductById(id);
+        productRepository.findWithVariantsById(id);
+        return productMapper.toProductDetailResponse(product);
+    }
+
+    @Override
     @Transactional
     public CreateProductResponse createProduct(CreateProductRequest request) {
         Product product = productMapper.toProduct(request);
+        product.setStatus(request.status() == null ? ProductStatus.ACTIVE : request.status());
 
         List<Category> categories = categoryRepository.findAllById(request.categories());
         categories.forEach(product::addCategory);
@@ -83,6 +92,16 @@ public class ProductServiceImpl implements ProductService {
             variantRequest.attributeValues().forEach(id -> variant.addAttributeValue(valueMap.get(id)));
             product.addVariant(variant);
         });
+    }
+
+    private Product getProductById(UUID id) {
+        return productRepository.findByIdAndDeletedAtIsNull(id)
+            .orElseThrow(() -> new ProductServiceException(ErrorCode.PRODUCT_NOT_FOUND));
+    }
+
+    private Product getSoftDeletedProductById(UUID id) {
+        return productRepository.findByIdAndDeletedAtIsNotNull(id)
+            .orElseThrow(() -> new ProductServiceException(ErrorCode.PRODUCT_NOT_FOUND));
     }
 
 }

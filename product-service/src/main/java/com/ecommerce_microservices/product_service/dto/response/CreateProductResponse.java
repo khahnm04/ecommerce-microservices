@@ -49,7 +49,16 @@ public record CreateProductResponse(
         BigDecimal priceNew,
         Integer stock,
         Boolean status,
-        Set<UUID> values
+        Set<AttributeValueItem> attributeValues
+    ) {}
+
+    @Builder
+    public record AttributeValueItem(
+        UUID id,
+        String attributeName,
+        String attributeCode,
+        String label,
+        String value
     ) {}
 
 }
