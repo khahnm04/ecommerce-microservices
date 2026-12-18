@@ -1,73 +1,105 @@
 package com.ecommerce_microservices.product_service.repository.specification;
 
+import com.ecommerce_microservices.product_service.entity.ProductVariant;
 import com.ecommerce_microservices.product_service.enums.ProductStatus;
-import com.ecommerce_microservices.product_service.entity.Category;
 import com.ecommerce_microservices.product_service.entity.Product;
 import org.springframework.data.jpa.domain.Specification;
-import io.micrometer.common.util.StringUtils;
-import jakarta.persistence.criteria.Join;
+import org.springframework.util.StringUtils;
+import jakarta.persistence.criteria.Subquery;
+import jakarta.persistence.criteria.Root;
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
 
 public final class ProductSpecification {
+
+    private static final String ID = "id";
+    private static final String PRODUCT = "product";
+    private static final String CATEGORIES = "categories";
+    private static final String NAME = "name";
+    private static final String PRICE_NEW = "priceNew";
+    private static final String STOCK = "stock";
+    private static final String STATUS = "status";
+    private static final String DELETED_AT = "deletedAt";
+    private static final String UPDATED_AT = "updatedAt";
 
     private ProductSpecification() {
     }
 
-    public static Specification<Product> hasName(String name) {
-        if(StringUtils.isBlank(name)) {
-            return (_, _, criteriaBuilder) -> criteriaBuilder.conjunction();
-        } else {
-            return (root, query, criteriaBuilder) -> criteriaBuilder
-                .like(root.get("name"), "%" + name + "%");
+    public static Specification<Product> hasKeyword(String keyword) {
+        if (!StringUtils.hasText(keyword)) {
+            return (_, _, cb) -> cb.conjunction();
         }
+        String pattern = "%" + keyword.trim().toLowerCase() + "%";
+        return (root, _, cb) -> cb.or(
+            cb.like(cb.lower(root.get(NAME)), pattern)
+        );
     }
 
-    public static Specification<Product> hasPrice(BigDecimal minPrice, BigDecimal maxPrice) {
-        if(minPrice == null && maxPrice == null) {
-            return (_, _, criteriaBuilder) -> criteriaBuilder.conjunction();
+    public static Specification<Product> isDeleted(Boolean isDeleted) {
+        if (isDeleted == null) {
+            return (_, _, cb) -> cb.conjunction();
         }
-        else if(minPrice != null && maxPrice == null) {
-            return (root, query, criteriaBuilder) -> criteriaBuilder
-                .greaterThanOrEqualTo(root.get("price"), minPrice);
-        } else if(minPrice == null) {
-            return (root, query, criteriaBuilder) -> criteriaBuilder
-                .lessThanOrEqualTo(root.get("price"), maxPrice);
-        } else {
-            return (root, query, criteriaBuilder) -> criteriaBuilder
-                .between(root.get("price"), minPrice, maxPrice);
+        return (root, _, cb) -> isDeleted
+            ? cb.isNotNull(root.get(DELETED_AT))
+            : cb.isNull(root.get(DELETED_AT));
+    }
+
+    public static Specification<Product> dateBetween(Instant startDate, Instant endDate) {
+        if (startDate == null && endDate == null) {
+            return (_, _, cb) -> cb.conjunction();
         }
+        if (endDate == null) {
+            return (root, _, cb) -> cb.greaterThanOrEqualTo(root.get(UPDATED_AT), startDate);
+        }
+        if (startDate == null) {
+            return (root, _, cb) -> cb.lessThanOrEqualTo(root.get(UPDATED_AT), endDate);
+        }
+        return (root, _, cb) -> cb.between(root.get(UPDATED_AT), startDate, endDate);
     }
 
     public static Specification<Product> hasStatus(ProductStatus status) {
-        if(status == null) {
-            return (_, _, criteriaBuilder) -> criteriaBuilder.conjunction();
-        } else {
-            return (root, _, criteriaBuilder) -> criteriaBuilder
-                .equal(root.get("status"), status);
+        if (status == null) {
+            return (_, _, cb) -> cb.conjunction();
         }
+        return (root, _, cb) -> cb.equal(root.get(STATUS), status);
+    }
+
+    public static Specification<Product> hasCategory(UUID categoryId) {
+        if (categoryId == null) {
+            return (_, _, cb) -> cb.conjunction();
+        }
+        return (root, _, cb) -> cb.equal(root.join(CATEGORIES).get(ID), categoryId);
+    }
+
+    public static Specification<Product> priceBetween(BigDecimal minPrice, BigDecimal maxPrice) {
+        if (minPrice == null && maxPrice == null) {
+            return (_, _, cb) -> cb.conjunction();
+        }
+        if (maxPrice == null) {
+            return (root, _, cb) -> cb.greaterThanOrEqualTo(root.get(PRICE_NEW), minPrice);
+        }
+        if (minPrice == null) {
+            return (root, _, cb) -> cb.lessThanOrEqualTo(root.get(PRICE_NEW), maxPrice);
+        }
+        return (root, _, cb) -> cb.between(root.get(PRICE_NEW), minPrice, maxPrice);
     }
 
     public static Specification<Product> inStock(Boolean inStock) {
-        if(inStock == null) {
-            return (_, _, criteriaBuilder) -> criteriaBuilder.conjunction();
-        } else if(inStock) {
-            return (root, _, criteriaBuilder) -> criteriaBuilder
-                .greaterThanOrEqualTo(root.get("quantity"), 1);
-        } else {
-            return (root, _, criteriaBuilder) -> criteriaBuilder
-                .equal(root.get("quantity"), 0);
+        if (inStock == null) {
+            return (_, _, cb) -> cb.conjunction();
         }
+        return (root, query, cb) -> {
+            Subquery<Integer> subquery = query.subquery(Integer.class);
+            Root<ProductVariant> variant = subquery.from(ProductVariant.class);
+            subquery.select(cb.literal(1))
+                .where(
+                    cb.equal(variant.get(PRODUCT), root),
+                    cb.greaterThan(variant.get(STOCK), 0),
+                    cb.isTrue(variant.get(STATUS))
+                );
+            return inStock ? cb.exists(subquery) : cb.not(cb.exists(subquery));
+        };
     }
 
-    public static Specification<Product> hasCategory(String categoryId) {
-        if(StringUtils.isBlank(categoryId)) {
-            return (_, _, criteriaBuilder) -> criteriaBuilder.conjunction();
-        } else {
-            return (root, query, criteriaBuilder) -> {
-                Join<Product, Category> categoryJoin = root.join("category");
-                return criteriaBuilder.equal(categoryJoin.get("id"), categoryId);
-            };
-        }
-    }
-    
 }

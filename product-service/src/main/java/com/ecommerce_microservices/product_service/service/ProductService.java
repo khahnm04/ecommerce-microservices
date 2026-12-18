@@ -1,16 +1,25 @@
 package com.ecommerce_microservices.product_service.service;
 
-import com.ecommerce_microservices.product_service.dto.request.SearchRequest;
 import com.ecommerce_microservices.product_service.dto.request.CreateProductRequest;
-import com.ecommerce_microservices.product_service.dto.request.CheckProductStockRequest;
+import com.ecommerce_microservices.product_service.dto.request.ProductSearchRequest;
 import com.ecommerce_microservices.product_service.dto.response.PageResponse;
-import com.ecommerce_microservices.product_service.dto.response.CreateProductResponse;
 import com.ecommerce_microservices.product_service.dto.response.ProductDetailResponse;
-import com.ecommerce_microservices.product_service.dto.response.ProductStockValidationResponse;
-import java.util.List;
+import com.ecommerce_microservices.product_service.dto.response.ProductPageResponse;
+import com.ecommerce_microservices.product_service.dto.response.CreateProductResponse;
+import java.util.UUID;
 
 public interface ProductService {
 
+    ProductDetailResponse getProductDetailById(UUID id);
+
+    PageResponse<ProductPageResponse> getAllProducts(int page, int size, ProductSearchRequest request);
+
     CreateProductResponse createProduct(CreateProductRequest request);
+
+    void restoreProduct(UUID id);
+
+    void softDeleteProduct(UUID id);
+
+    void hardDeleteProduct(UUID id);
 
 }

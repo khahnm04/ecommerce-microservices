@@ -14,7 +14,6 @@ public interface AttributeRepository extends JpaRepository<Attribute, UUID>, Jpa
     @EntityGraph(attributePaths = "attributeValues")
     Optional<Attribute> findByIdAndDeletedAtIsNull(UUID id);
 
-    @EntityGraph(attributePaths = "attributeValues")
     Optional<Attribute> findByIdAndDeletedAtIsNotNull(UUID id);
 
 }

@@ -1,11 +1,12 @@
 package com.ecommerce_microservices.product_service.controller;
 
-import com.ecommerce_microservices.product_service.dto.request.SearchRequest;
 import com.ecommerce_microservices.product_service.dto.request.CreateProductRequest;
+import com.ecommerce_microservices.product_service.dto.request.ProductSearchRequest;
 import com.ecommerce_microservices.product_service.dto.response.ApiResponse;
 import com.ecommerce_microservices.product_service.dto.response.PageResponse;
 import com.ecommerce_microservices.product_service.dto.response.CreateProductResponse;
 import com.ecommerce_microservices.product_service.dto.response.ProductDetailResponse;
+import com.ecommerce_microservices.product_service.dto.response.ProductPageResponse;
 import com.ecommerce_microservices.product_service.service.ProductService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
@@ -35,8 +36,35 @@ public class ProductController {
 
     private final ProductService productService;
 
+    @GetMapping("/{id}")
+    ApiResponse<ProductDetailResponse> getProductDetailById(
+        @PathVariable UUID id
+    ) {
+        var data = productService.getProductDetailById(id);
+        return ApiResponse.<ProductDetailResponse>builder()
+            .code(HttpStatus.OK.value())
+            .message("Product details retrieved successfully")
+            .data(data)
+            .build();
+    }
+
+    @GetMapping
+    ApiResponse<PageResponse<ProductPageResponse>> getAllProducts(
+        @RequestParam(required = false, defaultValue = "1") @Min(1) int page,
+        @RequestParam(required = false, defaultValue = "10") @Min(1) @Max(100) int size,
+        ProductSearchRequest request
+    ) {
+        var data = productService.getAllProducts(page, size, request);
+        return ApiResponse.<PageResponse<ProductPageResponse>>builder()
+            .code(HttpStatus.OK.value())
+            .message("Products retrieved successfully")
+            .data(data)
+            .build();
+    }
+
     @PostMapping
     @PreAuthorize("hasAuthority('product:create')")
+    @ResponseStatus(HttpStatus.CREATED)
     ApiResponse<CreateProductResponse> createProduct(
         @Valid @RequestBody CreateProductRequest request
     ) {

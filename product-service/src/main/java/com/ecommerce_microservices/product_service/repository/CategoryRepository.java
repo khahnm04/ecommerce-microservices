@@ -20,7 +20,6 @@ public interface CategoryRepository extends JpaRepository<Category, UUID>, JpaSp
     @EntityGraph(attributePaths = "parent")
     Optional<Category> findByIdAndDeletedAtIsNull(UUID id);
 
-    @EntityGraph(attributePaths = "parent")
     Optional<Category> findByIdAndDeletedAtIsNotNull(UUID id);
 
     @EntityGraph(attributePaths = "parent")
