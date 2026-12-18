@@ -7,14 +7,27 @@ import com.ecommerce_microservices.product_service.dto.response.PageResponse;
 import com.ecommerce_microservices.product_service.dto.response.CreateProductResponse;
 import com.ecommerce_microservices.product_service.dto.response.ProductDetailResponse;
 import com.ecommerce_microservices.product_service.service.ProductService;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.http.HttpStatus;
-import lombok.RequiredArgsConstructor;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.Valid;
-import java.util.List;
+import lombok.RequiredArgsConstructor;
+import java.util.UUID;
 
+@Validated
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/products")
@@ -23,52 +36,15 @@ public class ProductController {
     private final ProductService productService;
 
     @PostMapping
+    @PreAuthorize("hasAuthority('product:create')")
     ApiResponse<CreateProductResponse> createProduct(
-        @AuthenticationPrincipal Jwt jwt,
-        @RequestBody @Valid CreateProductRequest request
+        @Valid @RequestBody CreateProductRequest request
     ) {
-        var data = productService.createProduct(jwt.getSubject(), request);
+        var data = productService.createProduct(request);
         return ApiResponse.<CreateProductResponse>builder()
             .code(HttpStatus.CREATED.value())
             .message("Product created successfully")
             .data(data)
-            .build();
-    }
-
-    @GetMapping
-    ApiResponse<PageResponse<ProductDetailResponse>> getProducts(
-        @RequestParam(required = false, defaultValue = "1") int page,
-        @RequestParam(required = false, defaultValue = "10") int size,
-        SearchRequest request
-    ) {
-        var data = productService.getAllProducts(page, size, request);
-        return ApiResponse.<PageResponse<ProductDetailResponse>>builder()
-            .code(HttpStatus.OK.value())
-            .message("Products retrieved successfully")
-            .data(data)
-            .build();
-    }
-
-    @GetMapping("/{id}")
-    ApiResponse<ProductDetailResponse> getProductById(
-        @PathVariable String id
-    ) {
-        var data = productService.getProductById(id);
-        return ApiResponse.<ProductDetailResponse>builder()
-            .code(HttpStatus.OK.value())
-            .message("Product retrieved successfully")
-            .data(data)
-            .build();
-    }
-
-    @DeleteMapping("/{id}")
-    ApiResponse<Void> deleteProductById(
-        @PathVariable String id
-    ) {
-        productService.deleteProduct(id);
-        return ApiResponse.<Void>builder()
-            .code(HttpStatus.NO_CONTENT.value())
-            .message("Product deleted successfully")
             .build();
     }
     

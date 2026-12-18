@@ -24,12 +24,14 @@ public class InternalProductController {
     ApiResponse<List<ProductStockValidationResponse>> validateStocks(
         @RequestBody @Valid CheckProductStockRequest request
     ) {
-        var data = productService.validateProductStock(request);
-        return ApiResponse.<List<ProductStockValidationResponse>>builder()
-            .code(HttpStatus.OK.value())
-            .message("Products validated successfully")
-            .data(data)
-            .build();
+//        var data = productService.validateProductStock(request);
+//        return ApiResponse.<List<ProductStockValidationResponse>>builder()
+//            .code(HttpStatus.OK.value())
+//            .message("Products validated successfully")
+//            .data(data)
+//            .build();
+
+        return null;
     }
 
 }

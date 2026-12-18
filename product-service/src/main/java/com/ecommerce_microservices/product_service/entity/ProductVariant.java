@@ -65,4 +65,8 @@ public class ProductVariant extends BaseEntity {
     )
     private Set<AttributeValue> attributeValues = new HashSet<>();
 
+    public void addAttributeValue(AttributeValue value) {
+        this.attributeValues.add(value);
+    }
+
 }

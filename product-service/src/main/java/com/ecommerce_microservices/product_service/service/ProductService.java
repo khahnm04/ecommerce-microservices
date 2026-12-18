@@ -11,14 +11,6 @@ import java.util.List;
 
 public interface ProductService {
 
-    CreateProductResponse createProduct(String sellerId, CreateProductRequest request);
-
-    PageResponse<ProductDetailResponse> getAllProducts(int page, int size, SearchRequest request);
-
-    ProductDetailResponse getProductById(String id);
-
-    void deleteProduct(String id);
-
-    List<ProductStockValidationResponse> validateProductStock(CheckProductStockRequest request);
+    CreateProductResponse createProduct(CreateProductRequest request);
 
 }
