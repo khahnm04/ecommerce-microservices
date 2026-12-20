@@ -9,10 +9,12 @@ import com.ecommerce_microservices.product_service.entity.ProductVariant;
 import com.ecommerce_microservices.product_service.entity.AttributeValue;
 import com.ecommerce_microservices.product_service.dto.request.ProductSearchRequest;
 import com.ecommerce_microservices.product_service.dto.request.CreateProductRequest;
+import com.ecommerce_microservices.product_service.dto.request.UpdateProductRequest;
 import com.ecommerce_microservices.product_service.dto.response.PageResponse;
 import com.ecommerce_microservices.product_service.dto.response.ProductDetailResponse;
 import com.ecommerce_microservices.product_service.dto.response.ProductPageResponse;
 import com.ecommerce_microservices.product_service.dto.response.CreateProductResponse;
+import com.ecommerce_microservices.product_service.dto.response.UpdateProductResponse;
 import com.ecommerce_microservices.product_service.mapper.ProductMapper;
 import com.ecommerce_microservices.product_service.service.ProductService;
 import com.ecommerce_microservices.product_service.repository.ProductRepository;
@@ -34,6 +36,7 @@ import java.time.Instant;
 import java.math.RoundingMode;
 import java.math.BigDecimal;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.Map;
@@ -97,31 +100,36 @@ public class ProductServiceImpl implements ProductService {
         categories.forEach(product::addCategory);
 
         createVariants(product, request.variants());
-
-        product.getVariants().stream()
-            .min(Comparator.comparing(ProductVariant::getPriceNew))
-            .ifPresent(productVariant -> {
-                BigDecimal priceOld = productVariant.getPriceOld();
-                BigDecimal priceNew = productVariant.getPriceNew();
-
-                product.setPriceOld(priceOld);
-                product.setPriceNew(priceNew);
-
-                if (priceOld.signum() > 0 && priceNew.compareTo(priceOld) < 0) {
-                    product.setDiscount(
-                        priceOld.subtract(priceNew)
-                            .multiply(BigDecimal.valueOf(100))
-                            .divide(priceOld, 0, RoundingMode.HALF_UP)
-                            .intValue()
-                    );
-                }
-            });
+        syncPriceAndDiscount(product);
 
         try {
             Product savedProduct = productRepository.saveAndFlush(product);
             return productMapper.toCreateProductResponse(savedProduct);
         } catch (DataIntegrityViolationException exception) {
             log.warn("Product creation failed, duplicate entry: name={}", product.getName());
+            throw new ProductServiceException(ErrorCode.PRODUCT_ALREADY_EXISTS);
+        }
+    }
+
+    @Override
+    @Transactional
+    public UpdateProductResponse updateProduct(UUID id, UpdateProductRequest request) {
+        Product product = getProductById(id);
+        productRepository.findWithVariantsById(id);
+        productMapper.updateProduct(product, request);
+
+        List<Category> categories = categoryRepository.findAllById(request.categories());
+        product.getCategories().retainAll(categories);
+        product.getCategories().addAll(categories);
+
+        updateVariants(product, request.variants());
+        syncPriceAndDiscount(product);
+
+        try {
+            Product savedProduct = productRepository.saveAndFlush(product);
+            return productMapper.toUpdateProductResponse(savedProduct);
+        } catch (DataIntegrityViolationException exception) {
+            log.warn("Product update failed, duplicate entry: name={}", product.getName());
             throw new ProductServiceException(ErrorCode.PRODUCT_ALREADY_EXISTS);
         }
     }
@@ -158,6 +166,13 @@ public class ProductServiceImpl implements ProductService {
     }
 
     private void createVariants(Product product, Set<CreateProductRequest.CreateProductVariantRequest> variantRequests) {
+        Set<String> skus = new HashSet<>();
+        variantRequests.forEach(variantRequest -> {
+            if (!skus.add(variantRequest.sku().trim())) {
+                throw new ProductServiceException(ErrorCode.SKU_DUPLICATED);
+            }
+        });
+
         Set<UUID> attributeValueIds = variantRequests.stream()
             .flatMap(variantRequest -> variantRequest.attributeValues().stream())
             .collect(Collectors.toSet());
@@ -171,6 +186,77 @@ public class ProductServiceImpl implements ProductService {
             variantRequest.attributeValues().forEach(id -> variant.addAttributeValue(valueMap.get(id)));
             product.addVariant(variant);
         });
+    }
+
+    private void updateVariants(Product product, Set<UpdateProductRequest.UpdateProductVariantRequest> variantRequests) {
+        Set<String> skus = new HashSet<>();
+        variantRequests.forEach(variantRequest -> {
+            if (!skus.add(variantRequest.sku().trim())) {
+                throw new ProductServiceException(ErrorCode.SKU_DUPLICATED);
+            }
+        });
+
+        Map<UUID, ProductVariant> existingVariants = product.getVariants().stream()
+            .filter(variant -> variant.getDeletedAt() == null)
+            .collect(Collectors.toMap(ProductVariant::getId, Function.identity()));
+
+        Set<UUID> attributeValueIds = variantRequests.stream()
+            .flatMap(variantRequest -> variantRequest.attributeValues().stream())
+            .collect(Collectors.toSet());
+
+        Map<UUID, AttributeValue> attributeValueMap = attributeValueRepository.findAllByIdIn(attributeValueIds)
+            .stream()
+            .collect(Collectors.toMap(AttributeValue::getId, Function.identity()));
+
+        Set<UUID> variantIds = new HashSet<>();
+        for (var variantRequest : variantRequests) {
+            Set<AttributeValue> newAttributeValues = variantRequest.attributeValues().stream()
+                .map(attributeValueMap::get)
+                .collect(Collectors.toSet());
+
+            if (variantRequest.id() == null) {
+                ProductVariant variant = productMapper.toProductVariant(variantRequest);
+                newAttributeValues.forEach(variant::addAttributeValue);
+                product.addVariant(variant);
+            } else {
+                ProductVariant variant = existingVariants.get(variantRequest.id());
+                productMapper.updateProductVariant(variant, variantRequest);
+
+                variant.getAttributeValues().retainAll(newAttributeValues);
+                variant.getAttributeValues().addAll(newAttributeValues);
+
+                variantIds.add(variant.getId());
+            }
+        }
+
+        existingVariants.values().forEach(variant -> {
+            if (!variantIds.contains(variant.getId())) {
+                product.removeVariant(variant);
+            }
+        });
+    }
+
+    private void syncPriceAndDiscount(Product product) {
+        product.getVariants().stream()
+            .min(Comparator.comparing(ProductVariant::getPriceNew))
+            .ifPresent(productVariant -> {
+                BigDecimal priceOld = productVariant.getPriceOld();
+                BigDecimal priceNew = productVariant.getPriceNew();
+
+                product.setPriceOld(priceOld);
+                product.setPriceNew(priceNew);
+
+                if (priceOld.signum() <= 0 || priceNew.compareTo(priceOld) >= 0) {
+                    product.setDiscount(0);
+                } else {
+                    product.setDiscount(
+                        priceOld.subtract(priceNew)
+                            .multiply(BigDecimal.valueOf(100))
+                            .divide(priceOld, 0, RoundingMode.HALF_UP)
+                            .intValue()
+                    );
+                }
+            });
     }
 
 }

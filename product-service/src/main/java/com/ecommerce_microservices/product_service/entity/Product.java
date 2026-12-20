@@ -98,7 +98,7 @@ public class Product extends BaseEntity {
     private Set<Category> categories = new HashSet<>();
 
     @Builder.Default
-    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<ProductVariant> variants = new HashSet<>();
 
     public void addCategory(Category category) {
@@ -108,6 +108,11 @@ public class Product extends BaseEntity {
     public void addVariant(ProductVariant variant) {
         this.variants.add(variant);
         variant.setProduct(this);
+    }
+
+    public void removeVariant(ProductVariant variant) {
+        variants.remove(variant);
+        variant.setProduct(null);
     }
 
 }

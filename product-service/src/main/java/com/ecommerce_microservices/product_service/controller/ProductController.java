@@ -2,11 +2,13 @@ package com.ecommerce_microservices.product_service.controller;
 
 import com.ecommerce_microservices.product_service.dto.request.CreateProductRequest;
 import com.ecommerce_microservices.product_service.dto.request.ProductSearchRequest;
+import com.ecommerce_microservices.product_service.dto.request.UpdateProductRequest;
 import com.ecommerce_microservices.product_service.dto.response.ApiResponse;
 import com.ecommerce_microservices.product_service.dto.response.PageResponse;
-import com.ecommerce_microservices.product_service.dto.response.CreateProductResponse;
 import com.ecommerce_microservices.product_service.dto.response.ProductDetailResponse;
 import com.ecommerce_microservices.product_service.dto.response.ProductPageResponse;
+import com.ecommerce_microservices.product_service.dto.response.CreateProductResponse;
+import com.ecommerce_microservices.product_service.dto.response.UpdateProductResponse;
 import com.ecommerce_microservices.product_service.service.ProductService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
@@ -75,5 +77,55 @@ public class ProductController {
             .data(data)
             .build();
     }
-    
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('product:update')")
+    ApiResponse<UpdateProductResponse> updateProduct(
+        @PathVariable UUID id,
+        @Valid @RequestBody UpdateProductRequest request
+    ) {
+        var data = productService.updateProduct(id, request);
+        return ApiResponse.<UpdateProductResponse>builder()
+            .code(HttpStatus.OK.value())
+            .message("Product updated successfully")
+            .data(data)
+            .build();
+    }
+
+    @PatchMapping("/{id}/restore")
+    @PreAuthorize("hasAuthority('product:trash')")
+    ApiResponse<Void> restoreProduct(
+        @PathVariable UUID id
+    ) {
+        productService.restoreProduct(id);
+        return ApiResponse.<Void>builder()
+            .code(HttpStatus.OK.value())
+            .message("Product restored successfully")
+            .build();
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('product:trash')")
+    ApiResponse<Void> softDeleteProduct(
+        @PathVariable UUID id
+    ) {
+        productService.softDeleteProduct(id);
+        return ApiResponse.<Void>builder()
+            .code(HttpStatus.OK.value())
+            .message("Product soft deleted successfully")
+            .build();
+    }
+
+    @DeleteMapping("/{id}/hard")
+    @PreAuthorize("hasAuthority('product:delete')")
+    ApiResponse<Void> hardDeleteProduct(
+        @PathVariable UUID id
+    ) {
+        productService.hardDeleteProduct(id);
+        return ApiResponse.<Void>builder()
+            .code(HttpStatus.OK.value())
+            .message("Product deleted successfully")
+            .build();
+    }
+
 }
