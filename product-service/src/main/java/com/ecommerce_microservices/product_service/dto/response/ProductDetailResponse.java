@@ -27,7 +27,6 @@ public record ProductDetailResponse(
     ProductStatus status,
     Set<CategoryItem> categories,
     Set<ProductVariantItem> variants,
-    Set<AttributeItem> attributes,
     Instant createdAt,
     Instant updatedAt,
     Instant deletedAt
@@ -51,31 +50,15 @@ public record ProductDetailResponse(
         Integer stock,
         Boolean status,
         Set<AttributeValueItem> attributeValues
-    ) {
-        @Builder
-        public record AttributeValueItem(
-            UUID id,
-            String attributeName,
-            String attributeCode,
-            String label,
-            String value
-        ) {}
-    }
+    ) {}
 
     @Builder
-    public record AttributeItem(
+    public record AttributeValueItem(
         UUID id,
-        String name,
-        String code,
-        String description,
-        Set<AttributeValueItem> attributeValues
-    ) {
-        @Builder
-        public record AttributeValueItem(
-            UUID id,
-            String label,
-            String value
-        ) {}
-    }
+        String attributeName,
+        String attributeCode,
+        String label,
+        String value
+    ) {}
 
 }
