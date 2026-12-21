@@ -10,7 +10,6 @@ import com.ecommerce_microservices.product_service.dto.response.AttributePageRes
 import com.ecommerce_microservices.product_service.dto.response.CreateAttributeResponse;
 import com.ecommerce_microservices.product_service.dto.response.UpdateAttributeResponse;
 import com.ecommerce_microservices.product_service.service.AttributeService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -39,7 +38,6 @@ public class AttributeController {
     private final AttributeService attributeService;
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('attribute:view')")
     ApiResponse<AttributeDetailResponse> getAttributeDetailById(
         @PathVariable UUID id
     ) {
@@ -52,7 +50,6 @@ public class AttributeController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('attribute:view')")
     ApiResponse<PageResponse<AttributePageResponse>> getAllAttributes(
         @RequestParam(required = false, defaultValue = "1") @Min(1) int page,
         @RequestParam(required = false, defaultValue = "10") @Min(1) @Max(100) int size,
@@ -67,7 +64,6 @@ public class AttributeController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('attribute:create')")
     @ResponseStatus(HttpStatus.CREATED)
     ApiResponse<CreateAttributeResponse> createAttribute(
         @Valid @RequestBody CreateAttributeRequest request
@@ -81,7 +77,6 @@ public class AttributeController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('attribute:update')")
     ApiResponse<UpdateAttributeResponse> updateAttribute(
         @PathVariable UUID id,
         @Valid @RequestBody UpdateAttributeRequest request
@@ -95,7 +90,6 @@ public class AttributeController {
     }
 
     @PatchMapping("/{id}/restore")
-    @PreAuthorize("hasAuthority('attribute:trash')")
     ApiResponse<Void> restoreAttribute(
         @PathVariable UUID id
     ) {
@@ -107,7 +101,6 @@ public class AttributeController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('attribute:trash')")
     ApiResponse<Void> softDeleteAttribute(
         @PathVariable UUID id
     ) {
@@ -119,7 +112,6 @@ public class AttributeController {
     }
 
     @DeleteMapping("/{id}/hard")
-    @PreAuthorize("hasAuthority('attribute:delete')")
     ApiResponse<Void> hardDeleteAttribute(
         @PathVariable UUID id
     ) {

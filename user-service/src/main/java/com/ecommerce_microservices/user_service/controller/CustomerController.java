@@ -10,7 +10,6 @@ import com.ecommerce_microservices.user_service.dto.response.CustomerPageRespons
 import com.ecommerce_microservices.user_service.dto.response.CreateCustomerResponse;
 import com.ecommerce_microservices.user_service.dto.response.UpdateCustomerResponse;
 import com.ecommerce_microservices.user_service.service.CustomerService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -39,7 +38,6 @@ public class CustomerController {
     private final CustomerService customerService;
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('customer:view')")
     ApiResponse<CustomerDetailResponse> getCustomerDetailById(
         @PathVariable UUID id
     ) {
@@ -52,7 +50,6 @@ public class CustomerController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('customer:view')")
     ApiResponse<PageResponse<CustomerPageResponse>> getAllCustomers(
         @RequestParam(required = false, defaultValue = "1") @Min(1) int page,
         @RequestParam(required = false, defaultValue = "10") @Min(1) @Max(100) int size,
@@ -80,7 +77,6 @@ public class CustomerController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('customer:update')")
     ApiResponse<UpdateCustomerResponse> updateCustomer(
         @PathVariable UUID id,
         @Valid @RequestBody UpdateCustomerRequest request
@@ -94,7 +90,6 @@ public class CustomerController {
     }
 
     @PatchMapping("/{id}/restore")
-    @PreAuthorize("hasAuthority('customer:trash')")
     ApiResponse<Void> restoreCustomer(
         @PathVariable UUID id
     ) {
@@ -106,7 +101,6 @@ public class CustomerController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('customer:trash')")
     ApiResponse<Void> softDeleteCustomer(
         @PathVariable UUID id
     ) {
@@ -118,7 +112,6 @@ public class CustomerController {
     }
 
     @DeleteMapping("/{id}/hard")
-    @PreAuthorize("hasAuthority('customer:delete')")
     ApiResponse<Void> hardDeleteCustomer(
         @PathVariable UUID id
     ) {

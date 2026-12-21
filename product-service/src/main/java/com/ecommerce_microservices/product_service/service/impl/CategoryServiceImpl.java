@@ -1,6 +1,5 @@
 package com.ecommerce_microservices.product_service.service.impl;
 
-import com.ecommerce_microservices.product_service.dto.response.*;
 import com.ecommerce_microservices.product_service.exception.ErrorCode;
 import com.ecommerce_microservices.product_service.exception.ProductServiceException;
 import com.ecommerce_microservices.product_service.enums.CategoryStatus;
@@ -8,11 +7,17 @@ import com.ecommerce_microservices.product_service.entity.Category;
 import com.ecommerce_microservices.product_service.dto.request.CategorySearchRequest;
 import com.ecommerce_microservices.product_service.dto.request.CreateCategoryRequest;
 import com.ecommerce_microservices.product_service.dto.request.UpdateCategoryRequest;
+import com.ecommerce_microservices.product_service.dto.response.PageResponse;
+import com.ecommerce_microservices.product_service.dto.response.CategoryDetailResponse;
+import com.ecommerce_microservices.product_service.dto.response.CategoryPageResponse;
+import com.ecommerce_microservices.product_service.dto.response.CreateCategoryResponse;
+import com.ecommerce_microservices.product_service.dto.response.UpdateCategoryResponse;
 import com.ecommerce_microservices.product_service.mapper.CategoryMapper;
 import com.ecommerce_microservices.product_service.service.CategoryService;
 import com.ecommerce_microservices.product_service.repository.CategoryRepository;
 import com.ecommerce_microservices.product_service.repository.specification.CategorySpecification;
 import com.ecommerce_microservices.product_service.util.PageResponseUtil;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.jpa.domain.Specification;
@@ -27,6 +32,12 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import static com.ecommerce_microservices.product_service.constant.PermissionConstant.CATEGORY_VIEW;
+import static com.ecommerce_microservices.product_service.constant.PermissionConstant.CATEGORY_CREATE;
+import static com.ecommerce_microservices.product_service.constant.PermissionConstant.CATEGORY_UPDATE;
+import static com.ecommerce_microservices.product_service.constant.PermissionConstant.CATEGORY_TRASH;
+import static com.ecommerce_microservices.product_service.constant.PermissionConstant.CATEGORY_DELETE;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j(topic = "CATEGORY-SERVICE")
@@ -37,6 +48,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('" + CATEGORY_VIEW + "')")
     public CategoryDetailResponse getCategoryDetailById(UUID id) {
         Category category = getCategoryById(id);
         return categoryMapper.toCategoryDetailResponse(category);
@@ -69,6 +81,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAuthority('" + CATEGORY_CREATE + "')")
     public CreateCategoryResponse createCategory(CreateCategoryRequest request) {
         Category category = categoryMapper.toCategory(request);
         category.setStatus(request.status() == null ? CategoryStatus.ACTIVE : request.status());
@@ -90,6 +103,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAuthority('" + CATEGORY_UPDATE + "')")
     public UpdateCategoryResponse updateCategory(UUID id, UpdateCategoryRequest request) {
         Category category = getCategoryById(id);
         categoryMapper.updateCategory(category, request);
@@ -114,6 +128,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAuthority('" + CATEGORY_TRASH + "')")
     public void restoreCategory(UUID id) {
         Category category = getSoftDeletedCategoryById(id);
         category.setDeletedAt(null);
@@ -121,6 +136,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAuthority('" + CATEGORY_TRASH + "')")
     public void softDeleteCategory(UUID id) {
         Category category = getCategoryById(id);
         category.setDeletedAt(Instant.now());
@@ -128,6 +144,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAuthority('" + CATEGORY_DELETE + "')")
     public void hardDeleteCategory(UUID id) {
         Category category = getSoftDeletedCategoryById(id);
         if (categoryRepository.existsByParentId(id)) {

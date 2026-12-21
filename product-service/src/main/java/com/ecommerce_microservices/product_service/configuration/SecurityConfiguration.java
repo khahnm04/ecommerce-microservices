@@ -1,9 +1,10 @@
 package com.ecommerce_microservices.product_service.configuration;
 
-import com.ecommerce_microservices.product_service.security.CustomAccessDeniedHandler;
-import com.ecommerce_microservices.product_service.security.CustomAuthenticationEntryPoint;
-import com.ecommerce_microservices.product_service.security.CustomJwtAuthenticationConverter;
 import com.ecommerce_microservices.product_service.security.CustomJwtDecoder;
+import com.ecommerce_microservices.product_service.security.CustomJwtGrantedAuthoritiesConverter;
+import com.ecommerce_microservices.product_service.security.CustomAuthenticationEntryPoint;
+import com.ecommerce_microservices.product_service.security.CustomAccessDeniedHandler;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -28,9 +29,9 @@ public class SecurityConfiguration {
     };
 
     private final CustomJwtDecoder jwtDecoder;
+    private final CustomJwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter;
     private final CustomAuthenticationEntryPoint authenticationEntryPoint;
     private final CustomAccessDeniedHandler accessDeniedHandler;
-    private final CustomJwtAuthenticationConverter jwtAuthenticationConverter;
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) {
@@ -42,7 +43,7 @@ public class SecurityConfiguration {
             .oauth2ResourceServer(oauth2 -> oauth2
                 .jwt(jwtConfigurer -> jwtConfigurer
                     .decoder(jwtDecoder)
-                    .jwtAuthenticationConverter(jwtAuthenticationConverter)
+                    .jwtAuthenticationConverter(jwtAuthenticationConverter(jwtGrantedAuthoritiesConverter))
                 )
                 .authenticationEntryPoint(authenticationEntryPoint)
                 .accessDeniedHandler(accessDeniedHandler)
@@ -51,6 +52,13 @@ public class SecurityConfiguration {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
             .build();
+    }
+
+    @Bean
+    JwtAuthenticationConverter jwtAuthenticationConverter(CustomJwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter) {
+        JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
+        jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(jwtGrantedAuthoritiesConverter);
+        return jwtAuthenticationConverter;
     }
 
 }

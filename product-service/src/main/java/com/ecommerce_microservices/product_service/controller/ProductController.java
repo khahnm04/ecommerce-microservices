@@ -10,7 +10,6 @@ import com.ecommerce_microservices.product_service.dto.response.ProductPageRespo
 import com.ecommerce_microservices.product_service.dto.response.CreateProductResponse;
 import com.ecommerce_microservices.product_service.dto.response.UpdateProductResponse;
 import com.ecommerce_microservices.product_service.service.ProductService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -65,7 +64,6 @@ public class ProductController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('product:create')")
     @ResponseStatus(HttpStatus.CREATED)
     ApiResponse<CreateProductResponse> createProduct(
         @Valid @RequestBody CreateProductRequest request
@@ -79,7 +77,6 @@ public class ProductController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('product:update')")
     ApiResponse<UpdateProductResponse> updateProduct(
         @PathVariable UUID id,
         @Valid @RequestBody UpdateProductRequest request
@@ -93,7 +90,6 @@ public class ProductController {
     }
 
     @PatchMapping("/{id}/restore")
-    @PreAuthorize("hasAuthority('product:trash')")
     ApiResponse<Void> restoreProduct(
         @PathVariable UUID id
     ) {
@@ -105,7 +101,6 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('product:trash')")
     ApiResponse<Void> softDeleteProduct(
         @PathVariable UUID id
     ) {
@@ -117,7 +112,6 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}/hard")
-    @PreAuthorize("hasAuthority('product:delete')")
     ApiResponse<Void> hardDeleteProduct(
         @PathVariable UUID id
     ) {

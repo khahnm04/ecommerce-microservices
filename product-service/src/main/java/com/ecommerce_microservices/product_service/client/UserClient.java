@@ -1,19 +1,21 @@
 package com.ecommerce_microservices.product_service.client;
 
+import com.ecommerce_microservices.product_service.dto.request.RolePermissionRequest;
 import com.ecommerce_microservices.product_service.dto.response.ApiResponse;
+import com.ecommerce_microservices.product_service.dto.response.RolePermissionResponse;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.service.annotation.HttpExchange;
-import org.springframework.web.service.annotation.PostExchange;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.service.annotation.GetExchange;
+import org.springframework.web.bind.annotation.RequestBody;
 import java.util.List;
-import java.util.UUID;
 
 @HttpExchange()
 public interface UserClient {
 
-    @PostExchange("/internal/api/v1/permissions/codes")
-    ApiResponse<List<String>> getPermissionCodes(
-        @RequestParam UUID accountId,
-        @RequestParam boolean isAdmin
+    @GetExchange("/internal/api/v1/roles/permissions")
+    ApiResponse<List<RolePermissionResponse>> findPermissionByRoleCodes(
+        @RequestHeader("Authorization") String authorization,
+        @RequestBody RolePermissionRequest request
     );
 
 }

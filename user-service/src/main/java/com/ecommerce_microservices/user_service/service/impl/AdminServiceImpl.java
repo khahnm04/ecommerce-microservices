@@ -19,12 +19,12 @@ import com.ecommerce_microservices.user_service.mapper.AccountMapper;
 import com.ecommerce_microservices.user_service.mapper.AdminMapper;
 import com.ecommerce_microservices.user_service.mapper.RoleMapper;
 import com.ecommerce_microservices.user_service.service.AdminService;
-import com.ecommerce_microservices.user_service.service.PermissionCacheService;
 import com.ecommerce_microservices.user_service.repository.AdminRepository;
 import com.ecommerce_microservices.user_service.repository.AccountRepository;
 import com.ecommerce_microservices.user_service.repository.RoleRepository;
 import com.ecommerce_microservices.user_service.repository.specification.AdminSpecification;
 import com.ecommerce_microservices.user_service.util.PageResponseUtil;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +41,12 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.ecommerce_microservices.user_service.constant.PermissionConstant.ADMIN_VIEW;
+import static com.ecommerce_microservices.user_service.constant.PermissionConstant.ADMIN_CREATE;
+import static com.ecommerce_microservices.user_service.constant.PermissionConstant.ADMIN_UPDATE;
+import static com.ecommerce_microservices.user_service.constant.PermissionConstant.ADMIN_TRASH;
+import static com.ecommerce_microservices.user_service.constant.PermissionConstant.ADMIN_DELETE;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j(topic = "ADMIN-SERVICE")
@@ -50,13 +56,13 @@ public class AdminServiceImpl implements AdminService {
     private final AccountMapper accountMapper;
     private final RoleMapper roleMapper;
     private final AdminMapper adminMapper;
-    private final PermissionCacheService permissionCacheService;
     private final AccountRepository accountRepository;
     private final RoleRepository roleRepository;
     private final AdminRepository adminRepository;
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ADMIN_VIEW + "')")
     public AdminDetailResponse getAdminDetailById(UUID id) {
         Admin admin = getAdminById(id);
         return adminMapper.toAdminDetailResponse(admin).toBuilder()
@@ -65,13 +71,19 @@ public class AdminServiceImpl implements AdminService {
             .phoneNumber(admin.getAccount().getPhoneNumber())
             .status(admin.getAccount().getStatus())
             .roles(admin.getAccount().getRoles().stream()
-                .map(roleMapper::toRoleSummary)
+                .map(role -> AdminDetailResponse.RoleItem.builder()
+                    .id(role.getId())
+                    .code(role.getCode())
+                    .name(role.getName())
+                    .description(role.getDescription())
+                    .build())
                 .collect(Collectors.toSet()))
             .build();
     }
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ADMIN_VIEW + "')")
     public PageResponse<AdminPageResponse> getAllAdmins(int page, int size, AdminSearchRequest request) {
         page = PageResponseUtil.normalizePage(page);
         size = PageResponseUtil.normalizeSize(size);
@@ -105,6 +117,7 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ADMIN_CREATE + "')")
     public CreateAdminResponse createAdmin(CreateAdminRequest request) {
         Account account = accountMapper.toAccount(request);
         account.setPassword(passwordEncoder.encode(request.password()));
@@ -139,6 +152,7 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ADMIN_UPDATE + "')")
     public UpdateAdminResponse updateAdmin(UUID id, UpdateAdminRequest request) {
         Admin admin = getAdminById(id);
         adminMapper.updateAdmin(admin, request);
@@ -156,7 +170,6 @@ public class AdminServiceImpl implements AdminService {
         List<Role> roles = roleRepository.findAllById(request.roles());
         account.getRoles().retainAll(roles);
         account.getRoles().addAll(roles);
-        permissionCacheService.evictByAccountId(id);
 
         return accountMapper.toUpdateAdminResponse(account).toBuilder()
             .accountId(account.getId())
@@ -172,29 +185,29 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ADMIN_TRASH + "')")
     public void restoreAdmin(UUID id) {
         Admin admin = getSoftDeletedAdminById(id);
         admin.setDeletedAt(null);
         admin.getAccount().setDeletedAt(null);
-        permissionCacheService.evictByAccountId(id);
     }
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ADMIN_TRASH + "')")
     public void softDeleteAdmin(UUID id) {
         Admin admin = getAdminById(id);
         admin.setDeletedAt(Instant.now());
         admin.getAccount().setDeletedAt(Instant.now());
-        permissionCacheService.evictByAccountId(id);
     }
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ADMIN_DELETE + "')")
     public void hardDeleteAdmin(UUID id) {
         Admin admin = getSoftDeletedAdminById(id);
         adminRepository.delete(admin);
         accountRepository.delete(admin.getAccount());
-        permissionCacheService.evictByAccountId(id);
     }
 
     private Admin getAdminById(UUID id) {
