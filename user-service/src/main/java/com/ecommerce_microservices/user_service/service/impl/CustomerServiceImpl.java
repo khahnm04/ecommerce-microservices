@@ -24,6 +24,7 @@ import com.ecommerce_microservices.user_service.repository.RoleRepository;
 import com.ecommerce_microservices.user_service.repository.CustomerRepository;
 import com.ecommerce_microservices.user_service.repository.specification.CustomerSpecification;
 import com.ecommerce_microservices.user_service.util.PageResponseUtil;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +40,11 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import static com.ecommerce_microservices.user_service.constant.PermissionConstant.CUSTOMER_VIEW;
+import static com.ecommerce_microservices.user_service.constant.PermissionConstant.CUSTOMER_UPDATE;
+import static com.ecommerce_microservices.user_service.constant.PermissionConstant.CUSTOMER_TRASH;
+import static com.ecommerce_microservices.user_service.constant.PermissionConstant.CUSTOMER_DELETE;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j(topic = "CUSTOMER-SERVICE")
@@ -53,6 +59,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('" + CUSTOMER_VIEW + "')")
     public CustomerDetailResponse getCustomerDetailById(UUID id) {
         Customer customer = getCustomerById(id);
         Account account = customer.getAccount();
@@ -66,6 +73,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('" + CUSTOMER_VIEW + "')")
     public PageResponse<CustomerPageResponse> getAllCustomers(int page, int size, CustomerSearchRequest request) {
         page = PageResponseUtil.normalizePage(page);
         size = PageResponseUtil.normalizeSize(size);
@@ -131,6 +139,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + CUSTOMER_UPDATE + "')")
     public UpdateCustomerResponse updateCustomer(UUID id, UpdateCustomerRequest request) {
         Customer customer = getCustomerById(id);
         customerMapper.updateCustomer(customer, request);
@@ -156,6 +165,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + CUSTOMER_TRASH + "')")
     public void restoreCustomer(UUID id) {
         Customer customer = getSoftDeletedCustomerById(id);
         customer.setDeletedAt(null);
@@ -164,6 +174,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + CUSTOMER_TRASH + "')")
     public void softDeleteCustomer(UUID id) {
         Customer customer = getCustomerById(id);
         customer.setDeletedAt(Instant.now());
@@ -172,6 +183,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + CUSTOMER_DELETE + "')")
     public void hardDeleteCustomer(UUID id) {
         Customer customer = getSoftDeletedCustomerById(id);
         customerRepository.delete(customer);

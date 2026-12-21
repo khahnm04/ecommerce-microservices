@@ -23,6 +23,7 @@ import com.ecommerce_microservices.product_service.repository.AttributeValueRepo
 import com.ecommerce_microservices.product_service.repository.specification.ProductSpecification;
 import com.ecommerce_microservices.product_service.util.PageResponseUtil;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -43,6 +44,11 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static com.ecommerce_microservices.product_service.constant.PermissionConstant.PRODUCT_CREATE;
+import static com.ecommerce_microservices.product_service.constant.PermissionConstant.PRODUCT_UPDATE;
+import static com.ecommerce_microservices.product_service.constant.PermissionConstant.PRODUCT_TRASH;
+import static com.ecommerce_microservices.product_service.constant.PermissionConstant.PRODUCT_DELETE;
 
 @Service
 @RequiredArgsConstructor
@@ -92,6 +98,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAuthority('" + PRODUCT_CREATE + "')")
     public CreateProductResponse createProduct(CreateProductRequest request) {
         Product product = productMapper.toProduct(request);
         product.setStatus(request.status() == null ? ProductStatus.ACTIVE : request.status());
@@ -113,6 +120,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAuthority('" + PRODUCT_UPDATE + "')")
     public UpdateProductResponse updateProduct(UUID id, UpdateProductRequest request) {
         Product product = getProductById(id);
         productRepository.findWithVariantsById(id);
@@ -136,6 +144,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAuthority('" + PRODUCT_TRASH + "')")
     public void restoreProduct(UUID id) {
         Product product = getSoftDeletedProductById(id);
         product.setDeletedAt(null);
@@ -143,6 +152,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAuthority('" + PRODUCT_TRASH + "')")
     public void softDeleteProduct(UUID id) {
         Product product = getProductById(id);
         product.setDeletedAt(Instant.now());
@@ -150,6 +160,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAuthority('" + PRODUCT_DELETE + "')")
     public void hardDeleteProduct(UUID id) {
         Product product = getSoftDeletedProductById(id);
         productRepository.delete(product);

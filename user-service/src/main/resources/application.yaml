@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 
 api:
   prefix: /api/v1
@@ -7,37 +7,31 @@ api:
 spring:
   application:
     name: user-service
-  config:
-    import: "optional:file:./user-service/.env[.properties]"
-  servlet:
-    multipart:
-      max-file-size: 8MB
-      max-request-size: 10MB
   datasource:
-    url: jdbc:postgresql://localhost:5433/user_service?reWriteBatchedInserts=true
-    username: root
-    password: root
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:user_service}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: validate
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
     show-sql: true
     properties:
       hibernate:
-        default_schema: public
-        jdbc:
-          batch_size: 100
-        order_inserts: true
-        order_updates: true
+        format_sql: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 10MB
   flyway:
     enabled: true
     baseline-on-migrate: true
     locations: classpath:db/migration
-  data:
-    redis:
-      host: localhost
-      port: 6379
   kafka:
     bootstrap-servers: localhost:9094
     producer:
@@ -46,6 +40,8 @@ spring:
 
 jwt:
   secret-key: ${SECRET_KEY}
+  access-token-expiration: ${ACCESS_TOKEN_EXPIRATION:86400}
+  refresh-token-expiration: ${REFRESH_TOKEN_EXPIRATION:604800}
 
 eureka:
   instance:

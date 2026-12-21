@@ -21,8 +21,8 @@ import lombok.RequiredArgsConstructor;
 import java.text.ParseException;
 
 @RestController
-@RequiredArgsConstructor
 @RequestMapping("${api.prefix}/auth")
+@RequiredArgsConstructor
 public class AuthenticationController {
 
     private final AuthenticationService authenticationService;

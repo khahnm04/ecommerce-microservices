@@ -1,10 +1,11 @@
 package com.ecommerce_microservices.user_service.configuration;
 
-import com.ecommerce_microservices.user_service.security.CustomAccessDeniedHandler;
-import com.ecommerce_microservices.user_service.security.CustomAuthenticationEntryPoint;
-import com.ecommerce_microservices.user_service.security.CustomJwtAuthenticationConverter;
 import com.ecommerce_microservices.user_service.security.CustomJwtDecoder;
-import com.ecommerce_microservices.user_service.service.CustomUserDetailService;
+import com.ecommerce_microservices.user_service.security.CustomJwtGrantedAuthoritiesConverter;
+import com.ecommerce_microservices.user_service.security.CustomUserDetailService;
+import com.ecommerce_microservices.user_service.security.CustomAuthenticationEntryPoint;
+import com.ecommerce_microservices.user_service.security.CustomAccessDeniedHandler;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -34,11 +35,11 @@ public class SecurityConfiguration {
         "/api/v1/auth/introspect"
     };
 
-    private final CustomUserDetailService userDetailService;
     private final CustomJwtDecoder jwtDecoder;
+    private final CustomJwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter;
+    private final CustomUserDetailService userDetailService;
     private final CustomAuthenticationEntryPoint authenticationEntryPoint;
     private final CustomAccessDeniedHandler accessDeniedHandler;
-    private final CustomJwtAuthenticationConverter jwtAuthenticationConverter;
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) {
@@ -50,7 +51,7 @@ public class SecurityConfiguration {
             .oauth2ResourceServer(oauth2 -> oauth2
                 .jwt(jwtConfigurer -> jwtConfigurer
                     .decoder(jwtDecoder)
-                    .jwtAuthenticationConverter(jwtAuthenticationConverter)
+                    .jwtAuthenticationConverter(jwtAuthenticationConverter(jwtGrantedAuthoritiesConverter))
                 )
                 .authenticationEntryPoint(authenticationEntryPoint)
                 .accessDeniedHandler(accessDeniedHandler)
@@ -62,15 +63,22 @@ public class SecurityConfiguration {
     }
 
     @Bean
+    JwtAuthenticationConverter jwtAuthenticationConverter(CustomJwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter) {
+        JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
+        jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(jwtGrantedAuthoritiesConverter);
+        return jwtAuthenticationConverter;
+    }
+
+    @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(12);
     }
 
     @Bean
     AuthenticationManager authenticationManager() {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailService);
-        provider.setPasswordEncoder(passwordEncoder());
-        return new ProviderManager(provider);
+        DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider(userDetailService);
+        authenticationProvider.setPasswordEncoder(passwordEncoder());
+        return new ProviderManager(authenticationProvider);
     }
 
 }

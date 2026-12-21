@@ -10,7 +10,6 @@ import com.ecommerce_microservices.product_service.dto.response.CategoryPageResp
 import com.ecommerce_microservices.product_service.dto.response.CreateCategoryResponse;
 import com.ecommerce_microservices.product_service.dto.response.UpdateCategoryResponse;
 import com.ecommerce_microservices.product_service.service.CategoryService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -39,7 +38,6 @@ public class CategoryController {
     private final CategoryService categoryService;
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('category:view')")
     ApiResponse<CategoryDetailResponse> getCategoryDetailById(
         @PathVariable UUID id
     ) {
@@ -52,7 +50,6 @@ public class CategoryController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('category:view')")
     ApiResponse<PageResponse<CategoryPageResponse>> getAllCategories(
         @RequestParam(required = false, defaultValue = "1") @Min(1) int page,
         @RequestParam(required = false, defaultValue = "10") @Min(1) @Max(100) int size,
@@ -67,7 +64,6 @@ public class CategoryController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('category:create')")
     @ResponseStatus(HttpStatus.CREATED)
     ApiResponse<CreateCategoryResponse> createCategory(
         @Valid @RequestBody CreateCategoryRequest request
@@ -81,7 +77,6 @@ public class CategoryController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('category:update')")
     ApiResponse<UpdateCategoryResponse> updateCategory(
         @PathVariable UUID id,
         @Valid @RequestBody UpdateCategoryRequest request
@@ -95,7 +90,6 @@ public class CategoryController {
     }
 
     @PatchMapping("/{id}/restore")
-    @PreAuthorize("hasAuthority('category:trash')")
     ApiResponse<Void> restoreCategory(
         @PathVariable UUID id
     ) {
@@ -107,7 +101,6 @@ public class CategoryController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('category:trash')")
     ApiResponse<Void> softDeleteCategory(
         @PathVariable UUID id
     ) {
@@ -119,7 +112,6 @@ public class CategoryController {
     }
 
     @DeleteMapping("/{id}/hard")
-    @PreAuthorize("hasAuthority('category:delete')")
     ApiResponse<Void> hardDeleteCategory(
         @PathVariable UUID id
     ) {

@@ -10,7 +10,6 @@ import com.ecommerce_microservices.user_service.dto.response.RolePageResponse;
 import com.ecommerce_microservices.user_service.dto.response.CreateRoleResponse;
 import com.ecommerce_microservices.user_service.dto.response.UpdateRoleResponse;
 import com.ecommerce_microservices.user_service.service.RoleService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -39,7 +38,6 @@ public class RoleController {
     private final RoleService roleService;
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('role:view')")
     ApiResponse<RoleDetailResponse> getRoleDetailById(
         @PathVariable UUID id
     ) {
@@ -52,7 +50,6 @@ public class RoleController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('role:view')")
     ApiResponse<PageResponse<RolePageResponse>> getAllRoles(
         @RequestParam(required = false, defaultValue = "1") @Min(1) int page,
         @RequestParam(required = false, defaultValue = "10") @Min(1) @Max(100) int size,
@@ -67,7 +64,6 @@ public class RoleController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('role:create')")
     @ResponseStatus(HttpStatus.CREATED)
     ApiResponse<CreateRoleResponse> createRole(
         @Valid @RequestBody CreateRoleRequest request
@@ -81,7 +77,6 @@ public class RoleController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('role:update')")
     ApiResponse<UpdateRoleResponse> updateRole(
         @PathVariable UUID id,
         @Valid @RequestBody UpdateRoleRequest request
@@ -95,7 +90,6 @@ public class RoleController {
     }
 
     @PatchMapping("/{id}/restore")
-    @PreAuthorize("hasAuthority('role:trash')")
     ApiResponse<Void> restoreRole(
         @PathVariable UUID id
     ) {
@@ -107,7 +101,6 @@ public class RoleController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('role:trash')")
     ApiResponse<Void> softDeleteRole(
         @PathVariable UUID id
     ) {
@@ -119,7 +112,6 @@ public class RoleController {
     }
 
     @DeleteMapping("/{id}/hard")
-    @PreAuthorize("hasAuthority('role:delete')")
     ApiResponse<Void> hardDeleteRole(
         @PathVariable UUID id
     ) {

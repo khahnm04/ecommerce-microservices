@@ -10,7 +10,6 @@ import com.ecommerce_microservices.user_service.dto.response.AdminPageResponse;
 import com.ecommerce_microservices.user_service.dto.response.CreateAdminResponse;
 import com.ecommerce_microservices.user_service.dto.response.UpdateAdminResponse;
 import com.ecommerce_microservices.user_service.service.AdminService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -39,7 +38,6 @@ public class AdminController {
     private final AdminService adminService;
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('admin:view')")
     ApiResponse<AdminDetailResponse> getAdminDetailById(
         @PathVariable UUID id
     ) {
@@ -52,7 +50,6 @@ public class AdminController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('admin:view')")
     ApiResponse<PageResponse<AdminPageResponse>> getAllAdmins(
         @RequestParam(required = false, defaultValue = "1") @Min(1) int page,
         @RequestParam(required = false, defaultValue = "10") @Min(1) @Max(100) int size,
@@ -67,7 +64,6 @@ public class AdminController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('admin:create')")
     @ResponseStatus(HttpStatus.CREATED)
     ApiResponse<CreateAdminResponse> createAdmin(
         @Valid @RequestBody CreateAdminRequest request
@@ -81,7 +77,6 @@ public class AdminController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('admin:update')")
     ApiResponse<UpdateAdminResponse> updateAdmin(
         @PathVariable UUID id,
         @Valid @RequestBody UpdateAdminRequest request
@@ -95,7 +90,6 @@ public class AdminController {
     }
 
     @PatchMapping("/{id}/restore")
-    @PreAuthorize("hasAuthority('admin:trash')")
     ApiResponse<Void> restoreAdmin(
         @PathVariable UUID id
     ) {
@@ -107,7 +101,6 @@ public class AdminController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('admin:trash')")
     ApiResponse<Void> softDeleteAdmin(
         @PathVariable UUID id
     ) {
@@ -119,7 +112,6 @@ public class AdminController {
     }
 
     @DeleteMapping("/{id}/hard")
-    @PreAuthorize("hasAuthority('admin:delete')")
     ApiResponse<Void> hardDeleteAdmin(
         @PathVariable UUID id
     ) {

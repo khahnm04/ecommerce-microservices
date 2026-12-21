@@ -18,6 +18,7 @@ import com.ecommerce_microservices.product_service.repository.AttributeRepositor
 import com.ecommerce_microservices.product_service.repository.specification.AttributeSpecification;
 import com.ecommerce_microservices.product_service.util.PageResponseUtil;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,12 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static com.ecommerce_microservices.product_service.constant.PermissionConstant.ATTRIBUTE_VIEW;
+import static com.ecommerce_microservices.product_service.constant.PermissionConstant.ATTRIBUTE_CREATE;
+import static com.ecommerce_microservices.product_service.constant.PermissionConstant.ATTRIBUTE_UPDATE;
+import static com.ecommerce_microservices.product_service.constant.PermissionConstant.ATTRIBUTE_TRASH;
+import static com.ecommerce_microservices.product_service.constant.PermissionConstant.ATTRIBUTE_DELETE;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j(topic = "ATTRIBUTE-SERVICE")
@@ -44,6 +51,7 @@ public class AttributeServiceImpl implements AttributeService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('" + ATTRIBUTE_VIEW + "')")
     public AttributeDetailResponse getAttributeDetailById(UUID id) {
         Attribute attribute = getAttributeById(id);
         return attributeMapper.toAttributeDetailResponse(attribute);
@@ -51,6 +59,7 @@ public class AttributeServiceImpl implements AttributeService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('" + ATTRIBUTE_VIEW + "')")
     public PageResponse<AttributePageResponse> getAllAttributes(int page, int size, AttributeSearchRequest request) {
         page = PageResponseUtil.normalizePage(page);
         size = PageResponseUtil.normalizeSize(size);
@@ -75,6 +84,7 @@ public class AttributeServiceImpl implements AttributeService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAuthority('" + ATTRIBUTE_CREATE + "')")
     public CreateAttributeResponse createAttribute(CreateAttributeRequest request) {
         Attribute attribute = attributeMapper.toAttribute(request);
 
@@ -95,6 +105,7 @@ public class AttributeServiceImpl implements AttributeService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAuthority('" + ATTRIBUTE_UPDATE + "')")
     public UpdateAttributeResponse updateAttribute(UUID id, UpdateAttributeRequest request) {
         Attribute attribute = getAttributeById(id);
         attributeMapper.updateAttribute(attribute, request);
@@ -112,6 +123,7 @@ public class AttributeServiceImpl implements AttributeService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAuthority('" + ATTRIBUTE_TRASH + "')")
     public void restoreAttribute(UUID id) {
         Attribute attribute = getSoftDeletedAttributeById(id);
         attribute.setDeletedAt(null);
@@ -119,6 +131,7 @@ public class AttributeServiceImpl implements AttributeService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAuthority('" + ATTRIBUTE_TRASH + "')")
     public void softDeleteAttribute(UUID id) {
         Attribute attribute = getAttributeById(id);
         attribute.setDeletedAt(Instant.now());
@@ -126,6 +139,7 @@ public class AttributeServiceImpl implements AttributeService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAuthority('" + ATTRIBUTE_DELETE + "')")
     public void hardDeleteAttribute(UUID id) {
         Attribute attribute = getSoftDeletedAttributeById(id);
         attributeRepository.delete(attribute);

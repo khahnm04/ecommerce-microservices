@@ -20,7 +20,7 @@ public record AdminDetailResponse(
     String avatar,
     GenderType gender,
     AccountStatus status,
-    Set<RoleSummary> roles,
+    Set<RoleItem> roles,
     Instant createdAt,
     Instant updatedAt,
     Instant deletedAt
@@ -28,10 +28,11 @@ public record AdminDetailResponse(
 ) {
 
     @Builder
-    public record RoleSummary(
+    public record RoleItem(
         UUID id,
         String code,
-        String name
+        String name,
+        String description
     ) {}
 
 }
