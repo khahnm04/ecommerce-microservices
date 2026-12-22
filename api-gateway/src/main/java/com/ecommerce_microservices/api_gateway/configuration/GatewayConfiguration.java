@@ -19,6 +19,10 @@ public class GatewayConfiguration {
                 .path("/api/v1/categories/**", "/api/v1/attributes/**", "/api/v1/products/**")
                 .uri("lb://PRODUCT-SERVICE")
             )
+            .route("order-service", predicateSpec -> predicateSpec
+                .path("/api/v1/orders/**")
+                .uri("lb://ORDER-SERVICE")
+            )
             .route("search-service", predicateSpec -> predicateSpec
                 .path("/api/v1/search/**")
                 .uri("lb://SEARCH-SERVICE")
@@ -30,10 +34,6 @@ public class GatewayConfiguration {
             .route("notification-service", predicateSpec -> predicateSpec
                 .path("/api/v1/notifications/**")
                 .uri("lb://NOTIFICATION-SERVICE")
-            )
-            .route("order-service", predicateSpec -> predicateSpec
-                .path("/api/v1/orders/**")
-                .uri("lb://ORDER-SERVICE")
             )
             .build();
     }

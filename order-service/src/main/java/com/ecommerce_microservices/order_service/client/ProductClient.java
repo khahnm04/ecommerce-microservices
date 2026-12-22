@@ -1,8 +1,8 @@
 package com.ecommerce_microservices.order_service.client;
 
 import com.ecommerce_microservices.order_service.dto.response.ApiResponse;
-import com.ecommerce_microservices.order_service.client.dto.CheckProductStockRequest;
-import com.ecommerce_microservices.order_service.client.dto.ProductStockValidationResponse;
+import com.ecommerce_microservices.order_service.dto.request.CheckProductStockRequest;
+import com.ecommerce_microservices.order_service.dto.response.ProductStockValidationResponse;
 import org.springframework.web.service.annotation.HttpExchange;
 import org.springframework.web.service.annotation.PostExchange;
 import org.springframework.web.bind.annotation.RequestBody;

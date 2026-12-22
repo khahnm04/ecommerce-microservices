@@ -1,7 +1,7 @@
 package com.ecommerce_microservices.api_gateway.filter;
 
 import com.ecommerce_microservices.api_gateway.client.AuthenticationClient;
-import com.ecommerce_microservices.api_gateway.dto.PublicEndpoint;
+import com.ecommerce_microservices.api_gateway.dto.internal.PublicEndpoint;
 import com.ecommerce_microservices.api_gateway.dto.request.IntrospectRequest;
 import com.ecommerce_microservices.api_gateway.dto.response.ErrorResponse;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;

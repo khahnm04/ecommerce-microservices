@@ -25,7 +25,7 @@ public interface ProductMapper {
 
     @Mapping(target = "product", ignore = true)
     @Mapping(target = "attributeValues", ignore = true)
-    ProductVariant toProductVariant(CreateProductRequest.CreateProductVariantRequest request);
+    ProductVariant toProductVariant(CreateProductRequest.CreateVariantItem request);
 
     @Mapping(target = "categories", ignore = true)
     @Mapping(target = "variants", ignore = true)

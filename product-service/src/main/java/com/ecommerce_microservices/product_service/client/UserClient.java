@@ -13,7 +13,7 @@ import java.util.List;
 public interface UserClient {
 
     @GetExchange("/internal/api/v1/roles/permissions")
-    ApiResponse<List<RolePermissionResponse>> findPermissionByRoleCodes(
+    ApiResponse<List<RolePermissionResponse>> getPermissionByRoleCodes(
         @RequestHeader("Authorization") String authorization,
         @RequestBody RolePermissionRequest request
     );

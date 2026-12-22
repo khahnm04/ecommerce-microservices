@@ -26,7 +26,7 @@ public class InternalRoleController {
     ApiResponse<List<RolePermissionResponse>> getPermissionsByRoleNames(
         @Valid @RequestBody RolePermissionRequest request
     ) {
-        var data = roleService.findPermissionByRoleCodes(request.roleCodes());
+        var data = roleService.getPermissionByRoleCodes(request.roleCodes());
         return ApiResponse.<List<RolePermissionResponse>>builder()
             .code(HttpStatus.OK.value())
             .message("Role permissions retrieved successfully")

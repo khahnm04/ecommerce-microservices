@@ -99,7 +99,6 @@ public class AttributeServiceImpl implements AttributeService {
             log.warn("Attribute creation failed, duplicate entry: name={}", attribute.getName());
             throw new ProductServiceException(ErrorCode.ATTRIBUTE_ALREADY_EXISTS);
         }
-
         return attributeMapper.toCreateAttributeResponse(attribute);
     }
 
@@ -117,7 +116,6 @@ public class AttributeServiceImpl implements AttributeService {
             log.warn("Attribute update failed, duplicate entry: name={}", attribute.getName());
             throw new ProductServiceException(ErrorCode.ATTRIBUTE_ALREADY_EXISTS);
         }
-
         return attributeMapper.toUpdateAttributeResponse(attribute);
     }
 

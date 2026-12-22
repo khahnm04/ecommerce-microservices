@@ -34,11 +34,11 @@ public record CreateProductRequest(
     Set<UUID> categories,
 
     @NotEmpty(message = "Variants are required")
-    Set<@Valid CreateProductVariantRequest> variants
+    Set<@Valid CreateVariantItem> variants
 
 ) {
 
-    public record CreateProductVariantRequest(
+    public record CreateVariantItem(
 
         @NotBlank(message = "Sku is required")
         String sku,
@@ -56,7 +56,7 @@ public record CreateProductRequest(
 
         @NotNull(message = "Stock is required")
         @Min(value = 0, message = "Stock must be greater than or equal to 0")
-        Integer stock,
+        Integer stockQuantity,
 
         @NotNull(message = "Status is required")
         Boolean status,

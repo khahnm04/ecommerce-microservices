@@ -97,7 +97,6 @@ public class CategoryServiceImpl implements CategoryService {
             log.warn("Category creation failed, duplicate entry: name={}", category.getName());
             throw new ProductServiceException(ErrorCode.CATEGORY_ALREADY_EXISTS);
         }
-
         return categoryMapper.toCreateCategoryResponse(category);
     }
 
@@ -122,7 +121,6 @@ public class CategoryServiceImpl implements CategoryService {
             log.warn("Category update failed, duplicate entry: name={}", category.getName());
             throw new ProductServiceException(ErrorCode.CATEGORY_ALREADY_EXISTS);
         }
-
         return categoryMapper.toUpdateCategoryResponse(category);
     }
 

@@ -1,4 +1,4 @@
-package com.ecommerce_microservices.api_gateway.dto;
+package com.ecommerce_microservices.api_gateway.dto.internal;
 
 import org.springframework.http.HttpMethod;
 import lombok.AllArgsConstructor;

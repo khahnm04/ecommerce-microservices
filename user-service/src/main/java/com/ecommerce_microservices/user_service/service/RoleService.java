@@ -18,7 +18,7 @@ public interface RoleService {
 
     PageResponse<RolePageResponse> getAllRoles(int page, int size, RoleSearchRequest request);
 
-    List<RolePermissionResponse> findPermissionByRoleCodes(List<String> roleNames);
+    List<RolePermissionResponse> getPermissionByRoleCodes(List<String> roleNames);
 
     CreateRoleResponse createRole(CreateRoleRequest request);
 
