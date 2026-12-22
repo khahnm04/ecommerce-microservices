@@ -1,5 +1,7 @@
 package com.ecommerce_microservices.product_service.service.impl;
 
+import com.ecommerce_microservices.event.ProductVariantCreatedEvent;
+import com.ecommerce_microservices.product_service.messaging.producer.ProductEventProducer;
 import com.ecommerce_microservices.product_service.exception.ErrorCode;
 import com.ecommerce_microservices.product_service.exception.ProductServiceException;
 import com.ecommerce_microservices.product_service.enums.ProductStatus;
@@ -59,6 +61,7 @@ public class ProductServiceImpl implements ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final AttributeValueRepository attributeValueRepository;
+    private final ProductEventProducer productEventProducer;
 
     @Override
     @Transactional(readOnly = true)
@@ -110,12 +113,32 @@ public class ProductServiceImpl implements ProductService {
         syncPriceAndDiscount(product);
 
         try {
-            Product savedProduct = productRepository.saveAndFlush(product);
-            return productMapper.toCreateProductResponse(savedProduct);
+            product = productRepository.saveAndFlush(product);
         } catch (DataIntegrityViolationException exception) {
             log.warn("Product creation failed, duplicate entry: name={}", product.getName());
             throw new ProductServiceException(ErrorCode.PRODUCT_ALREADY_EXISTS);
         }
+
+        Map<String, Integer> stockBySkuMap = request.variants().stream()
+            .collect(Collectors.toMap(
+                variantRequest -> variantRequest.sku().trim(),
+                CreateProductRequest.CreateVariantItem::stockQuantity
+            ));
+
+        ProductVariantCreatedEvent productVariantCreatedEvent = ProductVariantCreatedEvent.builder()
+            .productId(product.getId())
+            .items(product.getVariants().stream()
+                .map(variant -> ProductVariantCreatedEvent.ProductVariantItemEvent.builder()
+                    .productVariantId(variant.getId())
+                    .stockQuantity(stockBySkuMap.get(variant.getSku().trim()))
+                    .build())
+                .toList())
+            .build();
+
+        productEventProducer.sendProductVariantCreated(productVariantCreatedEvent);
+
+        log.info("Product created successfully, productId={}", product.getId());
+        return productMapper.toCreateProductResponse(product);
     }
 
     @Override
@@ -134,12 +157,12 @@ public class ProductServiceImpl implements ProductService {
         syncPriceAndDiscount(product);
 
         try {
-            Product savedProduct = productRepository.saveAndFlush(product);
-            return productMapper.toUpdateProductResponse(savedProduct);
+            product = productRepository.saveAndFlush(product);
         } catch (DataIntegrityViolationException exception) {
             log.warn("Product update failed, duplicate entry: name={}", product.getName());
             throw new ProductServiceException(ErrorCode.PRODUCT_ALREADY_EXISTS);
         }
+        return productMapper.toUpdateProductResponse(product);
     }
 
     @Override
@@ -176,7 +199,7 @@ public class ProductServiceImpl implements ProductService {
             .orElseThrow(() -> new ProductServiceException(ErrorCode.PRODUCT_NOT_FOUND));
     }
 
-    private void createVariants(Product product, Set<CreateProductRequest.CreateProductVariantRequest> variantRequests) {
+    private void createVariants(Product product, Set<CreateProductRequest.CreateVariantItem> variantRequests) {
         Set<String> skus = new HashSet<>();
         variantRequests.forEach(variantRequest -> {
             if (!skus.add(variantRequest.sku().trim())) {
@@ -220,7 +243,7 @@ public class ProductServiceImpl implements ProductService {
             .collect(Collectors.toMap(AttributeValue::getId, Function.identity()));
 
         Set<UUID> variantIds = new HashSet<>();
-        for (var variantRequest : variantRequests) {
+        variantRequests.forEach(variantRequest -> {
             Set<AttributeValue> newAttributeValues = variantRequest.attributeValues().stream()
                 .map(attributeValueMap::get)
                 .collect(Collectors.toSet());
@@ -238,7 +261,7 @@ public class ProductServiceImpl implements ProductService {
 
                 variantIds.add(variant.getId());
             }
-        }
+        });
 
         existingVariants.values().forEach(variant -> {
             if (!variantIds.contains(variant.getId())) {

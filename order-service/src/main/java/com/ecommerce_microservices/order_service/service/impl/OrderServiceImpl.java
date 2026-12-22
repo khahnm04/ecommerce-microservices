@@ -2,8 +2,8 @@ package com.ecommerce_microservices.order_service.service.impl;
 
 import com.ecommerce_microservices.event.OrderCreatedEvent;
 import com.ecommerce_microservices.order_service.client.ProductClient;
-import com.ecommerce_microservices.order_service.client.dto.CheckProductStockRequest;
-import com.ecommerce_microservices.order_service.client.dto.ProductStockValidationResponse;
+import com.ecommerce_microservices.order_service.dto.request.CheckProductStockRequest;
+import com.ecommerce_microservices.order_service.dto.response.ProductStockValidationResponse;
 import com.ecommerce_microservices.order_service.messaging.producer.OrderEventProducer;
 import com.ecommerce_microservices.order_service.exception.ErrorCode;
 import com.ecommerce_microservices.order_service.exception.OrderServiceException;

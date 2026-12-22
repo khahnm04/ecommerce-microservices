@@ -1,32 +1,31 @@
-package com.ecommerce_microservices.order_service.configuration;
+package com.ecommerce_microservices.order_service.security;
 
-import com.ecommerce_microservices.order_service.exception.ErrorResponse;
+import com.ecommerce_microservices.order_service.dto.response.ErrorResponse;
 import com.ecommerce_microservices.order_service.exception.ErrorCode;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 import org.springframework.http.MediaType;
 import org.jspecify.annotations.NonNull;
 import tools.jackson.databind.json.JsonMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.ServletException;
 import lombok.RequiredArgsConstructor;
 import java.io.IOException;
 
 @Component
 @RequiredArgsConstructor
-public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint {
+public class CustomAccessDeniedHandler implements AccessDeniedHandler {
 
     private final JsonMapper jsonMapper;
 
     @Override
-    public void commence(
+    public void handle(
         @NonNull HttpServletRequest request,
         @NonNull HttpServletResponse response,
-        @NonNull AuthenticationException authException
-    ) throws IOException, ServletException {
-        ErrorCode errorCode = ErrorCode.UNAUTHORIZED;
+        @NonNull AccessDeniedException accessDeniedException
+    ) throws IOException {
+        ErrorCode errorCode = ErrorCode.FORBIDDEN;
         response.setStatus(errorCode.getCode());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 

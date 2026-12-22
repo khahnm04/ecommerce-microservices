@@ -17,7 +17,6 @@ import com.ecommerce_microservices.user_service.dto.response.CreateAdminResponse
 import com.ecommerce_microservices.user_service.dto.response.UpdateAdminResponse;
 import com.ecommerce_microservices.user_service.mapper.AccountMapper;
 import com.ecommerce_microservices.user_service.mapper.AdminMapper;
-import com.ecommerce_microservices.user_service.mapper.RoleMapper;
 import com.ecommerce_microservices.user_service.service.AdminService;
 import com.ecommerce_microservices.user_service.repository.AdminRepository;
 import com.ecommerce_microservices.user_service.repository.AccountRepository;
@@ -54,7 +53,6 @@ public class AdminServiceImpl implements AdminService {
 
     private final PasswordEncoder passwordEncoder;
     private final AccountMapper accountMapper;
-    private final RoleMapper roleMapper;
     private final AdminMapper adminMapper;
     private final AccountRepository accountRepository;
     private final RoleRepository roleRepository;

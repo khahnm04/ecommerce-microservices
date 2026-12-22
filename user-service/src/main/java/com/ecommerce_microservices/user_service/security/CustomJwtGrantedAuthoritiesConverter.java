@@ -26,7 +26,7 @@ public class CustomJwtGrantedAuthoritiesConverter implements Converter<Jwt, Coll
         String accountId = source.getSubject();
         List<String> roles = extractRoles(source.getClaim("roles"));
 
-        List<RolePermissionResponse> permissionByRoleNames = roleService.findPermissionByRoleCodes(roles);
+        List<RolePermissionResponse> permissionByRoleNames = roleService.getPermissionByRoleCodes(roles);
         List<GrantedAuthority> grantedAuthorities = new ArrayList<>();
 
         permissionByRoleNames.forEach(role -> {

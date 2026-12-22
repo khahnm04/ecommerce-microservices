@@ -1,4 +1,4 @@
-package com.ecommerce_microservices.order_service.client.dto;
+package com.ecommerce_microservices.order_service.dto.response;
 
 import lombok.Builder;
 import java.math.BigDecimal;

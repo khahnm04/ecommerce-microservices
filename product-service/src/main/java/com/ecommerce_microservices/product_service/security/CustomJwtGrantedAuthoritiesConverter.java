@@ -1,7 +1,5 @@
 package com.ecommerce_microservices.product_service.security;
 
-import com.ecommerce_microservices.product_service.dto.request.RolePermissionRequest;
-import com.ecommerce_microservices.product_service.dto.response.RolePermissionResponse;
 import com.ecommerce_microservices.product_service.service.RolePermissionService;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.GrantedAuthority;

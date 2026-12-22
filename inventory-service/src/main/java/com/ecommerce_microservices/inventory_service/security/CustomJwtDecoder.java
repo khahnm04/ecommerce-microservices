@@ -1,17 +1,19 @@
-package com.ecommerce_microservices.order_service.configuration;
+package com.ecommerce_microservices.inventory_service.security;
 
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
+import org.jspecify.annotations.NonNull;
 import com.nimbusds.jwt.SignedJWT;
 import java.text.ParseException;
 
 @Component
 public class CustomJwtDecoder implements JwtDecoder {
 
+    @NonNull
     @Override
-    public Jwt decode(String token) throws JwtException {
+    public Jwt decode(@NonNull String token) throws JwtException {
         try {
             SignedJWT signedJWT = SignedJWT.parse(token);
             return new Jwt(

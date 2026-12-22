@@ -24,7 +24,7 @@ public class RolePermissionService {
             .roleCodes(roleCodes)
             .build();
 
-        var response = userClient.findPermissionByRoleCodes(authorization, request);
+        var response = userClient.getPermissionByRoleCodes(authorization, request);
         if (response == null || response.code() != 200 || response.data() == null) {
             throw new ProductServiceException(ErrorCode.EXTERNAL_SERVICE_ERROR);
         }

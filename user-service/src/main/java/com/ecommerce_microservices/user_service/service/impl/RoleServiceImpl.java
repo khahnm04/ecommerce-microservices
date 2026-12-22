@@ -96,7 +96,7 @@ public class RoleServiceImpl implements RoleService {
     @Override
     @Transactional(readOnly = true)
     @Cacheable(value = ROLE_PERMISSIONS_CACHE, key = "#roleCodes")
-    public List<RolePermissionResponse> findPermissionByRoleCodes(List<String> roleCodes) {
+    public List<RolePermissionResponse> getPermissionByRoleCodes(List<String> roleCodes) {
         List<Role> roles = roleRepository.findPermissionByRoleCodes(roleCodes);
         return roles.stream()
             .map(role -> roleMapper.toRolePermissionResponse(role).toBuilder()
