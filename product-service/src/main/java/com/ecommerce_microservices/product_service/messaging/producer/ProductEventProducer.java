@@ -1,6 +1,7 @@
 package com.ecommerce_microservices.product_service.messaging.producer;
 
 import com.ecommerce_microservices.event.ProductVariantCreatedEvent;
+import com.ecommerce_microservices.event.ProductVariantUpdatedEvent;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 public class ProductEventProducer {
 
     private static final String PRODUCT_VARIANT_CREATED_TOPIC = "product-variant-created";
+    private static final String PRODUCT_VARIANT_UPDATED_TOPIC = "product-variant-updated";
 
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
@@ -23,6 +25,18 @@ public class ProductEventProducer {
                     log.error("Failed to send ProductVariantCreatedEvent for productId: {}", productId, ex);
                 } else {
                     log.info("ProductVariantCreatedEvent sent successfully for productId: {}", productId);
+                }
+            });
+    }
+
+    public void sendProductVariantUpdated(ProductVariantUpdatedEvent event) {
+        String productId = String.valueOf(event.productId());
+        kafkaTemplate.send(PRODUCT_VARIANT_UPDATED_TOPIC, productId, event)
+            .whenComplete((_, ex) -> {
+                if (ex != null) {
+                    log.error("Failed to send ProductVariantUpdatedEvent for productId: {}", productId, ex);
+                } else {
+                    log.info("ProductVariantUpdatedEvent sent successfully for productId: {}", productId);
                 }
             });
     }

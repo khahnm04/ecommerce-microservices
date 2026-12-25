@@ -7,14 +7,19 @@ import lombok.Builder;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
-@Builder
+@Builder(toBuilder = true)
 public record CreateOrderResponse(
 
-    String id,
+    UUID id,
     String orderCode,
     BigDecimal subtotal,
     BigDecimal shippingCost,
+    String couponCode,
+    BigDecimal discountAmount,
+    int usedPoint,
+    BigDecimal pointDiscountAmount,
     BigDecimal totalPrice,
     String deliveryNote,
     ShippingAddressResponse shippingAddress,
@@ -22,6 +27,22 @@ public record CreateOrderResponse(
     PaymentMethod paymentMethod,
     PaymentStatus paymentStatus,
     List<OrderDetailResponse> orderDetails,
-    Instant createdAt
+    Instant createdAt,
+    Instant updatedAt
 
-) {}
+) {
+
+    @Builder
+    public record OrderDetailResponse(
+        UUID id,
+        UUID orderId,
+        UUID productId,
+        UUID productVariantId,
+        String productVariantName,
+        String productVariantAvatar,
+        String productVariantSku,
+        BigDecimal price,
+        int quantity
+    ) {}
+
+}

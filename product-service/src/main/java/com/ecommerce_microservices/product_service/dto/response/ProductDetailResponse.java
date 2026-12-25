@@ -47,7 +47,7 @@ public record ProductDetailResponse(
         String avatar,
         BigDecimal priceOld,
         BigDecimal priceNew,
-        Integer stock,
+        Integer stockQuantity,
         Boolean status,
         Set<AttributeValueItem> attributeValues
     ) {}

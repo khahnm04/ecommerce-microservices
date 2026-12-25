@@ -49,8 +49,8 @@ public class ProductVariant extends BaseEntity {
     private BigDecimal priceNew = BigDecimal.ZERO;
 
     @Builder.Default
-    @Column(name = "stock", nullable = false)
-    private int stock = 0;
+    @Column(name = "stock_quantity", nullable = false)
+    private int stockQuantity = 0;
 
     @Builder.Default
     @Column(name = "status", nullable = false)

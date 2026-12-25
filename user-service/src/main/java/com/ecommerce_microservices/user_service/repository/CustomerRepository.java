@@ -20,6 +20,8 @@ public interface CustomerRepository extends JpaRepository<Customer, UUID>, JpaSp
     @EntityGraph(attributePaths = {"account", "account.roles"})
     Optional<Customer> findByIdAndDeletedAtIsNotNull(UUID id);
 
+    Optional<Customer> findByAccount_Id(UUID accountId);
+
     @EntityGraph(attributePaths = "account")
     Page<Customer> findAll(Specification<Customer> spec, Pageable pageable);
 

@@ -1,37 +1,34 @@
 package com.ecommerce_microservices.product_service.controller;
 
 import com.ecommerce_microservices.product_service.dto.response.ApiResponse;
-import com.ecommerce_microservices.product_service.dto.request.CheckProductStockRequest;
-import com.ecommerce_microservices.product_service.dto.response.ProductStockValidationResponse;
+import com.ecommerce_microservices.product_service.dto.response.ProductVariantResponse;
 import com.ecommerce_microservices.product_service.service.ProductService;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.http.HttpStatus;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 @RestController
-@RequiredArgsConstructor
 @RequestMapping("/internal/api/v1/products")
+@RequiredArgsConstructor
 public class InternalProductController {
 
     private final ProductService productService;
 
-    @PostMapping("/validate-stocks")
-    ApiResponse<List<ProductStockValidationResponse>> validateStocks(
-        @RequestBody @Valid CheckProductStockRequest request
+    @GetMapping("/product-variants")
+    ApiResponse<List<ProductVariantResponse>> getProductVariantsByIds(
+        @RequestParam Set<UUID> productVariantIds
     ) {
-//        var data = productService.validateProductStock(request);
-//        return ApiResponse.<List<ProductStockValidationResponse>>builder()
-//            .code(HttpStatus.OK.value())
-//            .message("Products validated successfully")
-//            .data(data)
-//            .build();
-
-        return null;
+        return ApiResponse.<List<ProductVariantResponse>>builder()
+            .code(HttpStatus.OK.value())
+            .message("Product variants retrieved successfully")
+            .data(productService.getProductVariantsByIds(productVariantIds))
+            .build();
     }
 
 }

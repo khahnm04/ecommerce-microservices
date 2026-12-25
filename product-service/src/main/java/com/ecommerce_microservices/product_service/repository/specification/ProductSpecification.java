@@ -18,7 +18,7 @@ public final class ProductSpecification {
     private static final String CATEGORIES = "categories";
     private static final String NAME = "name";
     private static final String PRICE_NEW = "priceNew";
-    private static final String STOCK = "stock";
+    private static final String STOCK = "stockQuantity";
     private static final String STATUS = "status";
     private static final String DELETED_AT = "deletedAt";
     private static final String UPDATED_AT = "updatedAt";

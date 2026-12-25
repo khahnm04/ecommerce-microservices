@@ -34,11 +34,11 @@ public record UpdateProductRequest(
     Set<UUID> categories,
 
     @NotEmpty(message = "Variants are required")
-    Set<@Valid UpdateProductVariantRequest> variants
+    Set<@Valid UpdateVariantItem> variants
 
 ) {
 
-    public record UpdateProductVariantRequest(
+    public record UpdateVariantItem(
 
         UUID id,
 
@@ -57,8 +57,8 @@ public record UpdateProductRequest(
         BigDecimal priceNew,
 
         @NotNull(message = "Stock is required")
-        @Min(value = 0, message = "Stock must be greater than or equal to 0")
-        Integer stock,
+        @Min(value = 0, message = "Stock quantity must be greater than or equal to 0")
+        Integer stockQuantity,
 
         @NotNull(message = "Status is required")
         Boolean status,

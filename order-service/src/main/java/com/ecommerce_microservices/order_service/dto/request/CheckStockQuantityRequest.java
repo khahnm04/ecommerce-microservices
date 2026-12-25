@@ -1,31 +1,29 @@
 package com.ecommerce_microservices.order_service.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.Valid;
 import lombok.Builder;
 import java.util.List;
+import java.util.UUID;
 
 @Builder
-public record CheckProductStockRequest(
+public record CheckStockQuantityRequest(
 
-    @NotEmpty(message = "Product items list must not be empty")
-    List<@Valid ProductStockItem> items
+    @NotEmpty(message = "Stock quantity items are required")
+    List<@Valid StockQuantityItem> items
 
 ) {
 
     @Builder
-    public record ProductStockItem(
-
-        @NotBlank(message = "Product ID is required")
-        String productId,
+    public record StockQuantityItem(
+        @NotNull(message = "Product variant ID is required")
+        UUID productVariantId,
 
         @NotNull(message = "Quantity is required")
-        @Min(value = 1, message = "Quantity must be at least 1")
+        @Min(value = 1, message = "Quantity cannot be less than 1")
         Integer quantity
-
     ) {}
 
 }

@@ -74,17 +74,17 @@ CREATE TABLE attribute_values (
 );
 
 CREATE TABLE product_variants (
-    id          UUID PRIMARY KEY DEFAULT uuidv7(),
-    product_id  UUID NOT NULL,
-    sku         VARCHAR(255) NOT NULL UNIQUE,
-    avatar      VARCHAR(500),
-    price_old   NUMERIC(15, 2) NOT NULL DEFAULT 0,
-    price_new   NUMERIC(15, 2) NOT NULL DEFAULT 0,
-    stock       INT NOT NULL DEFAULT 0,
-    status      BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at  TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at  TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    deleted_at  TIMESTAMPTZ,
+    id              UUID PRIMARY KEY DEFAULT uuidv7(),
+    product_id      UUID NOT NULL,
+    sku             VARCHAR(255) NOT NULL UNIQUE,
+    avatar          VARCHAR(500),
+    price_old       NUMERIC(15, 2) NOT NULL DEFAULT 0,
+    price_new       NUMERIC(15, 2) NOT NULL DEFAULT 0,
+    stock_quantity  INT NOT NULL DEFAULT 0,
+    status          BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at      TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    deleted_at      TIMESTAMPTZ,
     FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE
 );
 

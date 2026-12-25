@@ -15,13 +15,14 @@ public class OrderEventProducer {
 
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
-    public void send(OrderCreatedEvent event) {
-        kafkaTemplate.send(ORDER_CREATED_TOPIC, event.getOrderId(), event)
-            .whenComplete((result, ex) -> {
-                if (ex != null) {
-                    log.error("Failed to send OrderCreatedEvent for orderId: {}", event.getOrderId(), ex);
+    public void sendOrderCreated(OrderCreatedEvent event) {
+        String orderId = String.valueOf(event.orderId());
+        kafkaTemplate.send(ORDER_CREATED_TOPIC, orderId, event)
+            .whenComplete((_, exception) -> {
+                if (exception != null) {
+                    log.error("Failed to send OrderCreatedEvent for orderId: {}", event.orderId(), exception);
                 } else {
-                    log.info("OrderCreatedEvent sent successfully for orderId: {}", event.getOrderId());
+                    log.info("OrderCreatedEvent sent successfully for orderId: {}", event.orderId());
                 }
             });
     }

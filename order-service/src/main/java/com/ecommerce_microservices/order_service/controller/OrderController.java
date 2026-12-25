@@ -13,10 +13,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.http.HttpStatus;
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.Valid;
+import java.util.UUID;
 
 @RestController
-@RequiredArgsConstructor
 @RequestMapping("/api/v1/orders")
+@RequiredArgsConstructor
 public class OrderController {
 
     private final OrderService orderService;
@@ -24,10 +25,10 @@ public class OrderController {
     @PostMapping
     ApiResponse<CreateOrderResponse> createOrder(
         @AuthenticationPrincipal Jwt jwt,
-        @RequestBody @Valid CreateOrderRequest request
+        @Valid @RequestBody CreateOrderRequest request
     ) {
-        var userId = jwt.getSubject();
-        var data = orderService.createOrder(userId, request);
+        UUID accountId = UUID.fromString(jwt.getSubject());
+        var data = orderService.createOrder(accountId, request);
         return ApiResponse.<CreateOrderResponse>builder()
             .code(HttpStatus.CREATED.value())
             .message("Order created successfully")
