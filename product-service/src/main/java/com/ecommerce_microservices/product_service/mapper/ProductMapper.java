@@ -47,7 +47,7 @@ public interface ProductMapper {
                 .avatar(variant.getAvatar())
                 .priceOld(variant.getPriceOld())
                 .priceNew(variant.getPriceNew())
-                .stock(variant.getStock())
+                .stockQuantity(variant.getStockQuantity())
                 .status(variant.isStatus())
                 .attributeValues(variant.getAttributeValues().stream()
                     .map(value -> CreateProductResponse.AttributeValueItem.builder()
@@ -70,7 +70,7 @@ public interface ProductMapper {
     // update
     @Mapping(target = "product", ignore = true)
     @Mapping(target = "attributeValues", ignore = true)
-    ProductVariant toProductVariant(UpdateProductRequest.UpdateProductVariantRequest request);
+    ProductVariant toProductVariant(UpdateProductRequest.UpdateVariantItem request);
 
     @Mapping(target = "categories", ignore = true)
     @Mapping(target = "variants", ignore = true)
@@ -79,7 +79,7 @@ public interface ProductMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "product", ignore = true)
     @Mapping(target = "attributeValues", ignore = true)
-    void updateProductVariant(@MappingTarget ProductVariant variant, UpdateProductRequest.UpdateProductVariantRequest request);
+    void updateProductVariant(@MappingTarget ProductVariant variant, UpdateProductRequest.UpdateVariantItem request);
 
     @Mapping(target = "categories", ignore = true)
     @Mapping(target = "variants", ignore = true)
@@ -101,7 +101,7 @@ public interface ProductMapper {
                 .avatar(variant.getAvatar())
                 .priceOld(variant.getPriceOld())
                 .priceNew(variant.getPriceNew())
-                .stock(variant.getStock())
+                .stockQuantity(variant.getStockQuantity())
                 .status(variant.isStatus())
                 .attributeValues(variant.getAttributeValues().stream()
                     .map(value -> UpdateProductResponse.AttributeValueItem.builder()
@@ -144,7 +144,7 @@ public interface ProductMapper {
                 .avatar(variant.getAvatar())
                 .priceOld(variant.getPriceOld())
                 .priceNew(variant.getPriceNew())
-                .stock(variant.getStock())
+                .stockQuantity(variant.getStockQuantity())
                 .status(variant.isStatus())
                 .attributeValues(variant.getAttributeValues().stream()
                     .map(attributeValue -> ProductDetailResponse.AttributeValueItem.builder()

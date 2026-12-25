@@ -1,15 +1,17 @@
 package com.ecommerce_microservices.order_service.dto.response;
 
 import lombok.Builder;
+import java.math.BigDecimal;
 
 @Builder
 public record ShippingAddressResponse(
 
     String recipientName,
-    String phoneNumber,
+    String recipientPhone,
     String province,
-    String district,
     String ward,
-    String detailAddress
+    String detailAddress,
+    BigDecimal longitude,
+    BigDecimal latitude
 
 ) {}

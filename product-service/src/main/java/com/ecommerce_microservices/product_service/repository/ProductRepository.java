@@ -4,7 +4,6 @@ import com.ecommerce_microservices.product_service.entity.Product;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.EntityGraph;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import java.util.Optional;
@@ -25,6 +24,6 @@ public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpec
         LEFT JOIN FETCH av.attribute
         WHERE p.id = :id AND p.deletedAt IS NULL
     """)
-    Optional<Product>  findWithVariantsById(UUID id);
+    Optional<Product> findWithVariantsById(UUID id);
 
 }

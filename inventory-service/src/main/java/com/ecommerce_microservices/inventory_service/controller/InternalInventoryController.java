@@ -14,14 +14,14 @@ import lombok.RequiredArgsConstructor;
 import java.util.List;
 
 @RestController
-@RequiredArgsConstructor
 @RequestMapping("/internal/api/v1/inventories")
+@RequiredArgsConstructor
 public class InternalInventoryController {
 
     private final InventoryService inventoryService;
 
     @PostMapping("/check-stock-quantities")
-    ApiResponse<List<CheckStockQuantityResponse>> validateStocks(
+    ApiResponse<List<CheckStockQuantityResponse>> checkStockQuantity(
         @Valid @RequestBody CheckStockQuantityRequest request
     ) {
         var data = inventoryService.checkStockQuantity(request);

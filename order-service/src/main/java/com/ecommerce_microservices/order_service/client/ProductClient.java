@@ -1,20 +1,20 @@
 package com.ecommerce_microservices.order_service.client;
 
 import com.ecommerce_microservices.order_service.dto.response.ApiResponse;
-import com.ecommerce_microservices.order_service.dto.request.CheckProductStockRequest;
-import com.ecommerce_microservices.order_service.dto.response.ProductStockValidationResponse;
+import com.ecommerce_microservices.order_service.dto.response.ProductVariantResponse;
 import org.springframework.web.service.annotation.HttpExchange;
-import org.springframework.web.service.annotation.PostExchange;
-import org.springframework.web.bind.annotation.RequestBody;
-import jakarta.validation.Valid;
+import org.springframework.web.service.annotation.GetExchange;
+import org.springframework.web.bind.annotation.RequestParam;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
-@HttpExchange
+@HttpExchange()
 public interface ProductClient {
 
-    @PostExchange("/internal/api/v1/products/validate-stocks")
-    ApiResponse<List<ProductStockValidationResponse>> validateProductStock(
-        @RequestBody @Valid CheckProductStockRequest request
+    @GetExchange("/internal/api/v1/products/product-variants")
+    ApiResponse<List<ProductVariantResponse>> getProductVariantsByIds(
+        @RequestParam Set<UUID> productVariantIds
     );
 
 }

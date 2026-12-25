@@ -3,24 +3,36 @@ package com.ecommerce_microservices.order_service.dto.request;
 import com.ecommerce_microservices.order_service.enums.PaymentMethod;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.UUID;
 
 public record CreateOrderRequest(
 
-    @Valid
-    @NotEmpty(message = "Order items must not be empty")
-    List<OrderDetailRequest> orderDetails,
+    @NotEmpty(message = "Order details are required")
+    List<@Valid OrderDetailRequest> items,
 
     @Valid
-    @NotNull(message = "Shipping address is required")
+    @NotNull(message = "shipping address is required")
     ShippingAddressRequest shippingAddress,
 
+    String couponCode,
+    Integer usedPoint,
+    String deliveryNote,
+
     @NotNull(message = "Payment method is required")
-    PaymentMethod paymentMethod,
+    PaymentMethod paymentMethod
 
-    @Size(max = 200, message = "Delivery note must not exceed 200 characters")
-    String deliveryNote
+) {
 
-) {}
+    public record OrderDetailRequest(
+        @NotNull(message = "Product variant ID is required")
+        UUID productVariantId,
+
+        @NotNull(message = "Quantity is required")
+        @Min(value = 1, message = "Quantity cannot be less than 1")
+        Integer quantity
+    ) {}
+
+}

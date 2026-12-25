@@ -1,9 +1,14 @@
 package com.ecommerce_microservices.inventory_service.service.impl;
 
+import com.ecommerce_microservices.inventory_service.exception.ErrorCode;
+import com.ecommerce_microservices.inventory_service.exception.InventoryServiceException;
 import com.ecommerce_microservices.inventory_service.entity.Inventory;
 import com.ecommerce_microservices.inventory_service.dto.request.CreateInventoryRequest;
 import com.ecommerce_microservices.inventory_service.dto.request.CheckStockQuantityRequest;
+import com.ecommerce_microservices.inventory_service.dto.request.UpdateInventoryRequest;
+import com.ecommerce_microservices.inventory_service.dto.request.DeductStockQuantityRequest;
 import com.ecommerce_microservices.inventory_service.dto.response.CreateInventoryResponse;
+import com.ecommerce_microservices.inventory_service.dto.response.UpdateInventoryResponse;
 import com.ecommerce_microservices.inventory_service.dto.response.CheckStockQuantityResponse;
 import com.ecommerce_microservices.inventory_service.mapper.InventoryMapper;
 import com.ecommerce_microservices.inventory_service.service.InventoryService;
@@ -41,6 +46,29 @@ public class InventoryServiceImpl implements InventoryService {
     }
 
     @Override
+    @Transactional
+    public List<UpdateInventoryResponse> updateInventory(UpdateInventoryRequest request) {
+        List<UUID> productVariantIds = request.items().stream()
+            .map(UpdateInventoryRequest.UpdateInventoryItem::productVariantId)
+            .toList();
+
+        Map<UUID, Integer> stockQuantityMap = request.items().stream()
+            .collect(Collectors.toMap(
+                UpdateInventoryRequest.UpdateInventoryItem::productVariantId,
+                UpdateInventoryRequest.UpdateInventoryItem::stockQuantity
+            ));
+
+        List<Inventory> inventories = inventoryRepository.findAllByProductVariantIdIn(productVariantIds);
+        inventories.forEach(inventory ->
+            inventory.setStockQuantity(stockQuantityMap.get(inventory.getProductVariantId()))
+        );
+
+        return inventories.stream()
+            .map(inventoryMapper::toUpdateInventoryResponse)
+            .toList();
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<CheckStockQuantityResponse> checkStockQuantity(CheckStockQuantityRequest request) {
         List<UUID> productVariantIds = request.items().stream()
@@ -63,6 +91,21 @@ public class InventoryServiceImpl implements InventoryService {
                     .build();
             })
             .toList();
+    }
+
+    @Override
+    @Transactional
+    public void deductStockQuantity(DeductStockQuantityRequest request) {
+        request.items().forEach(item -> {
+            int result = inventoryRepository.deductStockQuantity(
+                item.productVariantId(),
+                item.quantity()
+            );
+            if(result == 0) {
+                log.error("Failed to deduct stock quantity for order item: {}", item);
+                throw new InventoryServiceException(ErrorCode.INSUFFICIENT_STOCK);
+            }
+        });
     }
 
 }

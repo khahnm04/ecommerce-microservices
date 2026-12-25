@@ -106,6 +106,14 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public CustomerDetailResponse getCustomerByAccountId(UUID accountId) {
+        Customer customer = customerRepository.findByAccount_Id(accountId)
+            .orElseThrow(() -> new UserServiceException(ErrorCode.CUSTOMER_NOT_FOUND));
+        return customerMapper.toCustomerDetailResponse(customer);
+    }
+
+    @Override
     @Transactional
     public CreateCustomerResponse createCustomer(CreateCustomerRequest request) {
         Account account = accountMapper.toAccount(request);

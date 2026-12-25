@@ -1,6 +1,7 @@
 package com.ecommerce_microservices.product_service.service.impl;
 
 import com.ecommerce_microservices.event.ProductVariantCreatedEvent;
+import com.ecommerce_microservices.event.ProductVariantUpdatedEvent;
 import com.ecommerce_microservices.product_service.messaging.producer.ProductEventProducer;
 import com.ecommerce_microservices.product_service.exception.ErrorCode;
 import com.ecommerce_microservices.product_service.exception.ProductServiceException;
@@ -12,19 +13,23 @@ import com.ecommerce_microservices.product_service.entity.AttributeValue;
 import com.ecommerce_microservices.product_service.dto.request.ProductSearchRequest;
 import com.ecommerce_microservices.product_service.dto.request.CreateProductRequest;
 import com.ecommerce_microservices.product_service.dto.request.UpdateProductRequest;
+import com.ecommerce_microservices.product_service.dto.request.DeductStockQuantityRequest;
 import com.ecommerce_microservices.product_service.dto.response.PageResponse;
 import com.ecommerce_microservices.product_service.dto.response.ProductDetailResponse;
 import com.ecommerce_microservices.product_service.dto.response.ProductPageResponse;
 import com.ecommerce_microservices.product_service.dto.response.CreateProductResponse;
 import com.ecommerce_microservices.product_service.dto.response.UpdateProductResponse;
+import com.ecommerce_microservices.product_service.dto.response.ProductVariantResponse;
 import com.ecommerce_microservices.product_service.mapper.ProductMapper;
 import com.ecommerce_microservices.product_service.service.ProductService;
 import com.ecommerce_microservices.product_service.repository.ProductRepository;
+import com.ecommerce_microservices.product_service.repository.ProductVariantRepository;
 import com.ecommerce_microservices.product_service.repository.CategoryRepository;
 import com.ecommerce_microservices.product_service.repository.AttributeValueRepository;
 import com.ecommerce_microservices.product_service.repository.specification.ProductSpecification;
 import com.ecommerce_microservices.product_service.util.PageResponseUtil;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.jpa.domain.Specification;
@@ -59,6 +64,7 @@ public class ProductServiceImpl implements ProductService {
 
     private final ProductMapper productMapper;
     private final ProductRepository productRepository;
+    private final ProductVariantRepository productVariantRepository;
     private final CategoryRepository categoryRepository;
     private final AttributeValueRepository attributeValueRepository;
     private final ProductEventProducer productEventProducer;
@@ -97,6 +103,26 @@ public class ProductServiceImpl implements ProductService {
             .toList();
 
         return PageResponse.fromPage(productPage, productPageResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ProductVariantResponse> getProductVariantsByIds(Set<UUID> productVariantIds) {
+        List<ProductVariant> productVariants = productVariantRepository.findAllById(productVariantIds);
+        return productVariants.stream()
+            .map(productVariant -> {
+                Product product = productVariant.getProduct();
+                return ProductVariantResponse.builder()
+                    .productId(product.getId())
+                    .productVariantId(productVariant.getId())
+                    .productVariantName(product.getName())
+                    .productVariantAvatar(productVariant.getAvatar())
+                    .productVariantSku(productVariant.getSku())
+                    .price(productVariant.getPriceNew())
+                    .quantity(productVariant.getStockQuantity())
+                    .build();
+            })
+            .toList();
     }
 
     @Override
@@ -162,7 +188,42 @@ public class ProductServiceImpl implements ProductService {
             log.warn("Product update failed, duplicate entry: name={}", product.getName());
             throw new ProductServiceException(ErrorCode.PRODUCT_ALREADY_EXISTS);
         }
+
+        Map<String, Integer> stockBySkuMap = request.variants().stream()
+            .collect(Collectors.toMap(
+                variantRequest -> variantRequest.sku().trim(),
+                UpdateProductRequest.UpdateVariantItem::stockQuantity
+            ));
+
+        ProductVariantUpdatedEvent productVariantUpdatedEvent = ProductVariantUpdatedEvent.builder()
+            .productId(product.getId())
+            .items(product.getVariants().stream()
+                .map(variant -> ProductVariantUpdatedEvent.ProductVariantItemEvent.builder()
+                    .productVariantId(variant.getId())
+                    .stockQuantity(stockBySkuMap.get(variant.getSku().trim()))
+                    .build())
+                .toList())
+            .build();
+
+        productEventProducer.sendProductVariantUpdated(productVariantUpdatedEvent);
+
+        log.info("Product updated successfully, productId={}", product.getId());
         return productMapper.toUpdateProductResponse(product);
+    }
+
+    @Override
+    @Transactional
+    public void deductStockQuantity(DeductStockQuantityRequest request) {
+        request.items().forEach(item -> {
+            int result = productVariantRepository.deductStockQuantity(
+                item.productVariantId(),
+                item.quantity()
+            );
+            if(result == 0) {
+                log.error("Failed to deduct stock quantity for order item: {}", item);
+                throw new ProductServiceException(ErrorCode.INSUFFICIENT_STOCK);
+            }
+        });
     }
 
     @Override
@@ -222,7 +283,7 @@ public class ProductServiceImpl implements ProductService {
         });
     }
 
-    private void updateVariants(Product product, Set<UpdateProductRequest.UpdateProductVariantRequest> variantRequests) {
+    private void updateVariants(Product product, Set<UpdateProductRequest.UpdateVariantItem> variantRequests) {
         Set<String> skus = new HashSet<>();
         variantRequests.forEach(variantRequest -> {
             if (!skus.add(variantRequest.sku().trim())) {

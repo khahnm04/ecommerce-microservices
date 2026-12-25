@@ -1,14 +1,10 @@
 package com.ecommerce_microservices.product_service.messaging.consumer;
 
 import com.ecommerce_microservices.event.OrderCreatedEvent;
-import com.ecommerce_microservices.product_service.exception.ErrorCode;
-import com.ecommerce_microservices.product_service.exception.ProductServiceException;
-import com.ecommerce_microservices.product_service.repository.ProductRepository;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.stereotype.Component;
-import org.springframework.kafka.annotation.RetryableTopic;
+import com.ecommerce_microservices.product_service.dto.request.DeductStockQuantityRequest;
+import com.ecommerce_microservices.product_service.service.ProductService;
 import org.springframework.kafka.annotation.KafkaListener;
-import org.springframework.kafka.annotation.BackOff;
+import org.springframework.stereotype.Component;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -17,23 +13,24 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j(topic = "ORDER-EVENT-CONSUMER")
 public class OrderEventConsumer {
 
-    private final ProductRepository productRepository;
+    private final ProductService productService;
 
-    @Transactional(rollbackFor = Exception.class)
-    @RetryableTopic(attempts = "4", backOff = @BackOff(delay = 1000, multiplier = 2), numPartitions = "3")
-    @KafkaListener(topics = "order-created", groupId = "product-service-consumer")
-    public void consumeOrderCreatedEvent(OrderCreatedEvent event) {
-        log.info("Processing deduct stock for orderId: {}", event.getOrderId());
+    private static final String ORDER_CREATED_TOPIC = "order-created";
 
-//        event.getItems().forEach(item -> {
-//            int result = productRepository.deductStock(item.getProductId(), item.getQuantity());
-//            if (result == 0) {
-//                log.error("Failed to deduct stock for order item: {}", item);
-//                throw new ProductServiceException(ErrorCode.INSUFFICIENT_STOCK);
-//            }
-//        });
+    @KafkaListener(topics = ORDER_CREATED_TOPIC)
+    public void handleOrderCreatedEvent(OrderCreatedEvent event) {
+        DeductStockQuantityRequest request = DeductStockQuantityRequest.builder()
+            .items(event.items().stream()
+                .map(item -> DeductStockQuantityRequest.OrderItem.builder()
+                    .productVariantId(item.productVariantId())
+                    .quantity(item.quantity())
+                    .build()
+                )
+                .toList())
+            .build();
 
-        log.info("Stock deducted successfully for orderId: {}", event.getOrderId());
+        productService.deductStockQuantity(request);
+        log.info("Stock deducted successfully for orderId: {}", event.orderId());
     }
 
 }

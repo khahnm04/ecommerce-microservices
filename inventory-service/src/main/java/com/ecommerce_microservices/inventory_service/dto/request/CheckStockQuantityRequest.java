@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public record CheckStockQuantityRequest (
 
-    @NotEmpty(message = "Items cannot be empty")
+    @NotEmpty(message = "Stock quantity items are required")
     List<@Valid StockQuantityItem> items
 
 ) {
