@@ -7,10 +7,10 @@ import java.io.IOException;
 
 public interface StorageService {
 
+    PreSignedResponse generatePresignedUrl(String fileName);
+
     FileResponse uploadFile(MultipartFile file) throws IOException;
 
     void deleteFile(String fileKey);
-
-    PreSignedResponse generatePresignedUrl(String fileName);
 
 }

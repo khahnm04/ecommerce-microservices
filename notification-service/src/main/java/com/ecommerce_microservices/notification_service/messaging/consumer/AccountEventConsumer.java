@@ -14,27 +14,32 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.Instant;
 import java.util.Map;
 
+import static com.ecommerce_microservices.notification_service.constant.EmailSubjectConstant.WELCOME_SUBJECT;
+import static com.ecommerce_microservices.notification_service.constant.EmailTemplateConstant.WELCOME_TEMPLATE;
+
 @Component
 @RequiredArgsConstructor
 @Slf4j(topic = "ACCOUNT-EVENT-CONSUMER")
 public class AccountEventConsumer {
 
+    private static final String ACCOUNT_CREATED_TOPIC = "account-created";
+
     private final MailService mailService;
     private final NotificationService notificationService;
 
-    @KafkaListener(topics = "account-created", groupId = "notification-service-consumer")
+    @KafkaListener(topics = ACCOUNT_CREATED_TOPIC)
     public void handleAccountCreated(AccountCreatedEvent event) {
-        log.info("Received AccountCreatedEvent for email: {}, accountId: {}", event.getEmail(), event.getAccountId());
+        log.info("Received AccountCreatedEvent for email: {}, accountId: {}", event.email(), event.accountId());
 
         mailService.sendEmail(
-            event.getEmail(),
-            "Chào mừng bạn đến với Aliconcon",
-            "welcome",
-            Map.of("email", event.getEmail())
+            event.email(),
+            WELCOME_SUBJECT,
+            WELCOME_TEMPLATE,
+            Map.of("email", event.email())
         );
 
         Notification notification = Notification.builder()
-            .recipientId(event.getAccountId())
+            .recipientId(event.accountId())
             .channel(NotificationChannel.EMAIL)
             .notificationType(NotificationType.WELCOME_ACCOUNT)
             .title("Chào mừng bạn đến với Aliconcon")

@@ -8,6 +8,8 @@ import com.ecommerce_microservices.user_service.dto.response.AdminDetailResponse
 import com.ecommerce_microservices.user_service.dto.response.AdminPageResponse;
 import com.ecommerce_microservices.user_service.dto.response.CreateAdminResponse;
 import com.ecommerce_microservices.user_service.dto.response.UpdateAdminResponse;
+import com.ecommerce_microservices.user_service.dto.response.UpdateAvatarAdminResponse;
+import org.springframework.web.multipart.MultipartFile;
 import java.util.UUID;
 
 public interface AdminService {
@@ -19,6 +21,8 @@ public interface AdminService {
     CreateAdminResponse createAdmin(CreateAdminRequest request);
 
     UpdateAdminResponse updateAdmin(UUID id, UpdateAdminRequest request);
+
+    UpdateAvatarAdminResponse updateAvatar(UUID accountId, MultipartFile file);
 
     void restoreAdmin(UUID id);
 

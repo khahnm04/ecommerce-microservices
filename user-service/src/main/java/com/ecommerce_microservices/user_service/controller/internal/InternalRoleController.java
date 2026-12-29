@@ -1,4 +1,4 @@
-package com.ecommerce_microservices.user_service.controller;
+package com.ecommerce_microservices.user_service.controller.internal;
 
 import com.ecommerce_microservices.user_service.dto.request.RolePermissionRequest;
 import com.ecommerce_microservices.user_service.dto.response.ApiResponse;

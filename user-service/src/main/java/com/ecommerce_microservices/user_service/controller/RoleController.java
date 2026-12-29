@@ -96,7 +96,7 @@ public class RoleController {
         roleService.restoreRole(id);
         return ApiResponse.<Void>builder()
             .code(HttpStatus.OK.value())
-            .message("=Role restored successfully")
+            .message("Role restored successfully")
             .build();
     }
 

@@ -1,8 +1,10 @@
 package com.ecommerce_microservices.user_service.dto.response;
 
+import lombok.Builder;
 import org.springframework.data.domain.Page;
 import java.util.List;
 
+@Builder
 public record PageResponse<T>(
 
     List<T> content,
@@ -18,17 +20,17 @@ public record PageResponse<T>(
 ) {
 
     public static <T> PageResponse<T> fromPage(Page<?> page, List<T> content) {
-        return new PageResponse<>(
-            content,
-            page.getNumber(),
-            page.getSize(),
-            page.getTotalElements(),
-            page.getTotalPages(),
-            page.isFirst(),
-            page.isLast(),
-            page.hasNext(),
-            page.hasPrevious()
-        );
+        return PageResponse.<T>builder()
+            .content(content)
+            .page(page.getNumber())
+            .size(page.getSize())
+            .totalElements(page.getTotalElements())
+            .totalPages(page.getTotalPages())
+            .first(page.isFirst())
+            .last(page.isLast())
+            .hasNext(page.hasNext())
+            .hasPrevious(page.hasPrevious())
+            .build();
     }
 
     public static <T> PageResponse<T> from(Page<T> page) {

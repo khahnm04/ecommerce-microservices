@@ -1,15 +1,13 @@
 server:
-  port: 8084
+  port: ${SERVER_PORT:8085}
 
 spring:
   application:
     name: notification-service
-  config:
-    import: "optional:file:./notification-service/.env[.properties]"
-
   mongodb:
-    uri: mongodb://root:123456@localhost:27017/notification-service?authSource=admin
-
+    uri: mongodb://${DB_USERNAME:root}:${DB_PASSWORD:123456}@${DB_HOST:localhost}:${DB_PORT:27017}/${DB_NAME:notification-service}?authSource=admin
+    representation:
+      uuid: standard
   mail:
     host: smtp.gmail.com
     port: 587
@@ -21,7 +19,6 @@ spring:
           auth: true
           starttls:
             enable: true
-
   kafka:
     bootstrap-servers: localhost:9094
     consumer:

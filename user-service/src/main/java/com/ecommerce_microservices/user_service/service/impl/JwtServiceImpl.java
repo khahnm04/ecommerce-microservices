@@ -10,9 +10,13 @@ import com.ecommerce_microservices.user_service.service.RedisTokenService;
 import org.springframework.stereotype.Service;
 import com.nimbusds.jose.crypto.MACVerifier;
 import com.nimbusds.jose.crypto.MACSigner;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.Payload;
+import com.nimbusds.jose.JWSObject;
+import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import com.nimbusds.jose.*;
 import lombok.RequiredArgsConstructor;
 import java.text.ParseException;
 import java.time.temporal.ChronoUnit;
@@ -60,7 +64,7 @@ public class JwtServiceImpl implements JwtService {
         JWSObject jwsObject = new JWSObject(header, payload);
         try {
             jwsObject.sign(new MACSigner(jwtProperties.getSecretKey()));
-        } catch (JOSEException e) {
+        } catch (JOSEException _) {
             throw new UserServiceException(ErrorCode.TOKEN_GENERATION_FAILED);
         }
         return jwsObject.serialize();
@@ -93,7 +97,7 @@ public class JwtServiceImpl implements JwtService {
         JWSObject jwsObject = new JWSObject(header, payload);
         try {
             jwsObject.sign(new MACSigner(jwtProperties.getSecretKey()));
-        } catch (JOSEException e) {
+        } catch (JOSEException _) {
             throw new UserServiceException(ErrorCode.TOKEN_GENERATION_FAILED);
         }
         String token = jwsObject.serialize();
@@ -105,25 +109,25 @@ public class JwtServiceImpl implements JwtService {
     }
 
     @Override
-    public SignedJWT validateToken(String token) throws ParseException, JOSEException {
+    public SignedJWT validateToken(String token, TokenType expectedType) throws ParseException, JOSEException {
         SignedJWT signedJWT = SignedJWT.parse(token);
         JWTClaimsSet claims = signedJWT.getJWTClaimsSet();
 
-        Date expiration = signedJWT.getJWTClaimsSet().getExpirationTime();
-        if (expiration.before(new Date())) {
-            throw new UserServiceException(ErrorCode.TOKEN_EXPIRED);
-        }
-
-        boolean verify = signedJWT.verify(new MACVerifier(jwtProperties.getSecretKey()));
-        if (!verify) {
+        if (!signedJWT.verify(new MACVerifier(jwtProperties.getSecretKey()))) {
             throw new UserServiceException(ErrorCode.TOKEN_INVALID);
         }
 
-        String jwtId = claims.getJWTID();
-        boolean inRedis = redisTokenService.existsByJwtId(jwtId);
-        boolean isRefreshToken = TokenType.REFRESH_TOKEN.name().equals(String.valueOf(claims.getClaim(TOKEN_TYPE)));
+        if (claims.getExpirationTime().before(new Date())) {
+            throw new UserServiceException(ErrorCode.TOKEN_EXPIRED);
+        }
 
-        if (isRefreshToken) {
+        String type = (String) claims.getClaim(TOKEN_TYPE);
+        if (!expectedType.name().equals(type)) {
+            throw new UserServiceException(ErrorCode.TOKEN_INVALID);
+        }
+
+        boolean inRedis = redisTokenService.existsByJwtId(claims.getJWTID());
+        if (expectedType == TokenType.REFRESH_TOKEN) {
             if (!inRedis) throw new UserServiceException(ErrorCode.TOKEN_INVALID);
         } else {
             if (inRedis) throw new UserServiceException(ErrorCode.TOKEN_INVALID);

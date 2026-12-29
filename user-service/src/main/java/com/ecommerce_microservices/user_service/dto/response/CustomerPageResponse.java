@@ -7,13 +7,13 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-@Builder(toBuilder = true)
+@Builder
 public record CustomerPageResponse(
 
     UUID id,
     UUID accountId,
     String email,
-    String phoneNumber,
+    String phone,
     String fullName,
     LocalDate dateOfBirth,
     String avatar,

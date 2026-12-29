@@ -8,7 +8,7 @@ CREATE TYPE account_status AS ENUM (
 CREATE TABLE accounts (
     id              UUID PRIMARY KEY DEFAULT uuidv7(),
     email           VARCHAR(255) NOT NULL UNIQUE,
-    phone_number    VARCHAR(20) UNIQUE,
+    phone           VARCHAR(20) UNIQUE,
     password        VARCHAR(500),
     status          account_status NOT NULL DEFAULT 'ACTIVE',
     last_login_at   TIMESTAMPTZ,

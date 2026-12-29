@@ -30,8 +30,8 @@ public class HttpClientConfiguration {
     }
 
     @Bean
-    public MediaClient mediaClient(RestClient.Builder builder) {
-        RestClient restClient = builder
+    public MediaClient mediaClient() {
+        RestClient restClient = builder()
             .baseUrl("http://MEDIA-SERVICE")
             .requestInterceptor(httpClientInterceptor)
             .build();

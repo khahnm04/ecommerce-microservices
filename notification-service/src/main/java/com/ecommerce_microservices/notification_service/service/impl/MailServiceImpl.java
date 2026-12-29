@@ -45,8 +45,8 @@ public class MailServiceImpl implements MailService {
 
             javaMailSender.send(message);
             log.info("Send email successfully to: {}", to);
-        } catch (MessagingException | UnsupportedEncodingException e) {
-            log.error("Failed to send email to: {}. Error: {}", to, e.getMessage());
+        } catch (MessagingException | UnsupportedEncodingException exception) {
+            log.error("Failed to send email to: {}. Error: {}", to, exception.getMessage());
         }
     }
 

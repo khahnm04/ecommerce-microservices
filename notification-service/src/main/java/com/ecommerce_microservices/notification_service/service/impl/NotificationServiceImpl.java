@@ -16,6 +16,7 @@ import org.springframework.data.domain.Sort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -29,21 +30,20 @@ public class NotificationServiceImpl implements NotificationService {
     public void saveNotification(Notification notification) {
         try {
             notification.setStatus(NotificationStatus.SENT);
-            notificationRepository.save(notification);
             log.info("Notification saved successfully: {}", notification);
-        } catch (Exception e) {
-            log.error("Failed to save notification: {}", notification, e);
+        } catch (Exception exception) {
+            log.error("Failed to save notification: {}", notification, exception);
             notification.setStatus(NotificationStatus.FAILED);
-            notificationRepository.save(notification);
         }
+        notificationRepository.save(notification);
     }
 
     @Override
-    public SliceResponse<NotificationResponse> myNotification(String userId, int page, int size) {
+    public SliceResponse<NotificationResponse> myNotification(UUID recipientId, int page, int size) {
         Sort sort = Sort.by(Notification::getCreatedAt).descending();
         Pageable pageable = PageRequest.of(page - 1, size, sort);
 
-        Slice<Notification> notificationsSlice = notificationRepository.findByRecipientId(userId, pageable);
+        Slice<Notification> notificationsSlice = notificationRepository.findByRecipientId(recipientId, pageable);
         List<NotificationResponse> content = notificationsSlice.getContent()
             .stream()
             .map(notificationMapper::toNotificationResponse)
@@ -66,9 +66,9 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    public Long markAllAsRead(String userId) {
-        long modifiedCount = notificationRepository.markAllAsReadByRecipientId(userId);
-        log.info("Marked all ({}) notifications as read for user {}", modifiedCount, userId);
+    public Long markAllAsRead(UUID recipientId) {
+        long modifiedCount = notificationRepository.markAllAsReadByRecipientId(recipientId);
+        log.info("Marked all {} notifications as read for user {}", modifiedCount, recipientId);
         return modifiedCount;
     }
 

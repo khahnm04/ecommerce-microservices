@@ -1,5 +1,7 @@
 package com.ecommerce_microservices.user_service.service.impl;
 
+import com.ecommerce_microservices.event.AccountCreatedEvent;
+import com.ecommerce_microservices.user_service.messaging.producer.AccountEventProducer;
 import com.ecommerce_microservices.user_service.exception.ErrorCode;
 import com.ecommerce_microservices.user_service.exception.UserServiceException;
 import com.ecommerce_microservices.user_service.enums.RoleType;
@@ -16,14 +18,13 @@ import com.ecommerce_microservices.user_service.dto.response.CustomerDetailRespo
 import com.ecommerce_microservices.user_service.dto.response.CustomerPageResponse;
 import com.ecommerce_microservices.user_service.dto.response.CreateCustomerResponse;
 import com.ecommerce_microservices.user_service.dto.response.UpdateCustomerResponse;
-import com.ecommerce_microservices.user_service.mapper.AccountMapper;
 import com.ecommerce_microservices.user_service.mapper.CustomerMapper;
 import com.ecommerce_microservices.user_service.service.CustomerService;
 import com.ecommerce_microservices.user_service.repository.AccountRepository;
 import com.ecommerce_microservices.user_service.repository.RoleRepository;
 import com.ecommerce_microservices.user_service.repository.CustomerRepository;
 import com.ecommerce_microservices.user_service.repository.specification.CustomerSpecification;
-import com.ecommerce_microservices.user_service.util.PageResponseUtil;
+import com.ecommerce_microservices.user_service.util.PageResponseUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -51,32 +52,26 @@ import static com.ecommerce_microservices.user_service.constant.PermissionConsta
 public class CustomerServiceImpl implements CustomerService {
 
     private final PasswordEncoder passwordEncoder;
-    private final AccountMapper accountMapper;
     private final CustomerMapper customerMapper;
     private final AccountRepository accountRepository;
     private final RoleRepository roleRepository;
     private final CustomerRepository customerRepository;
+    private final AccountEventProducer accountEventProducer;
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('" + CUSTOMER_VIEW + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + CUSTOMER_VIEW + "')")
     public CustomerDetailResponse getCustomerDetailById(UUID id) {
         Customer customer = getCustomerById(id);
-        Account account = customer.getAccount();
-        return customerMapper.toCustomerDetailResponse(customer).toBuilder()
-            .accountId(account.getId())
-            .email(account.getEmail())
-            .phoneNumber(account.getPhoneNumber())
-            .status(account.getStatus())
-            .build();
+        return customerMapper.toCustomerDetailResponse(customer);
     }
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('" + CUSTOMER_VIEW + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + CUSTOMER_VIEW + "')")
     public PageResponse<CustomerPageResponse> getAllCustomers(int page, int size, CustomerSearchRequest request) {
-        page = PageResponseUtil.normalizePage(page);
-        size = PageResponseUtil.normalizeSize(size);
+        page = PageResponseUtils.normalizePage(page);
+        size = PageResponseUtils.normalizeSize(size);
         Sort sort = Sort.by(Customer::getCreatedAt).descending();
 
         Pageable pageable = PageRequest.of(page - 1, size, sort);
@@ -91,15 +86,7 @@ public class CustomerServiceImpl implements CustomerService {
         Page<Customer> customerPage = customerRepository.findAll(specification, pageable);
         List<CustomerPageResponse> customerPageResponse = customerPage.getContent()
             .stream()
-            .map(customer -> {
-                Account account = customer.getAccount();
-                return customerMapper.toCustomerPageResponse(customer).toBuilder()
-                    .accountId(account.getId())
-                    .email(account.getEmail())
-                    .phoneNumber(account.getPhoneNumber())
-                    .status(account.getStatus())
-                    .build();
-            })
+            .map(customerMapper::toCustomerPageResponse)
             .toList();
 
         return PageResponse.fromPage(customerPage, customerPageResponse);
@@ -107,16 +94,15 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional(readOnly = true)
-    public CustomerDetailResponse getCustomerByAccountId(UUID accountId) {
-        Customer customer = customerRepository.findByAccount_Id(accountId)
-            .orElseThrow(() -> new UserServiceException(ErrorCode.CUSTOMER_NOT_FOUND));
+    public CustomerDetailResponse getCustomerDetailByAccountId(UUID accountId) {
+        Customer customer = getCustomerByAccountId(accountId);
         return customerMapper.toCustomerDetailResponse(customer);
     }
 
     @Override
     @Transactional
     public CreateCustomerResponse createCustomer(CreateCustomerRequest request) {
-        Account account = accountMapper.toAccount(request);
+        Account account = customerMapper.toAccount(request);
         account.setPassword(passwordEncoder.encode(request.password()));
         account.setStatus(request.status() == null ? AccountStatus.ACTIVE : request.status());
 
@@ -136,13 +122,13 @@ public class CustomerServiceImpl implements CustomerService {
             throw new UserServiceException(ErrorCode.ACCOUNT_ALREADY_EXISTS);
         }
 
-        return accountMapper.toCreateCustomerResponse(account).toBuilder()
+        AccountCreatedEvent accountCreatedEvent = AccountCreatedEvent.builder()
             .accountId(account.getId())
-            .fullName(customer.getFullName())
-            .dateOfBirth(customer.getDateOfBirth())
-            .avatar(customer.getAvatar())
-            .gender(customer.getGender())
+            .email(account.getEmail())
             .build();
+
+        accountEventProducer.sendAccountCreated(accountCreatedEvent);
+        return customerMapper.toCreateCustomerResponse(customer);
     }
 
     @Override
@@ -153,22 +139,15 @@ public class CustomerServiceImpl implements CustomerService {
         customerMapper.updateCustomer(customer, request);
 
         Account account = customer.getAccount();
-        accountMapper.updateAccount(account, request);
+        customerMapper.updateAccount(account, request);
 
         try {
             accountRepository.saveAndFlush(account);
         } catch (DataIntegrityViolationException exception) {
-            log.warn("Customer update failed, duplicate entry: id={}", customer.getId());
+            log.warn("Customer update failed, duplicate entry: email={}", account.getEmail());
             throw new UserServiceException(ErrorCode.CUSTOMER_ALREADY_EXISTS);
         }
-
-        return accountMapper.toUpdateCustomerResponse(account).toBuilder()
-            .accountId(account.getId())
-            .fullName(customer.getFullName())
-            .dateOfBirth(customer.getDateOfBirth())
-            .avatar(customer.getAvatar())
-            .gender(customer.getGender())
-            .build();
+        return customerMapper.toUpdateCustomerResponse(customer);
     }
 
     @Override
@@ -205,6 +184,11 @@ public class CustomerServiceImpl implements CustomerService {
 
     private Customer getSoftDeletedCustomerById(UUID id) {
         return customerRepository.findByIdAndDeletedAtIsNotNull(id)
+            .orElseThrow(() -> new UserServiceException(ErrorCode.CUSTOMER_NOT_FOUND));
+    }
+
+    private Customer getCustomerByAccountId(UUID accountId) {
+        return customerRepository.findByAccountIdAndDeletedAtIsNull(accountId)
             .orElseThrow(() -> new UserServiceException(ErrorCode.CUSTOMER_NOT_FOUND));
     }
 

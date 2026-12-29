@@ -8,11 +8,12 @@ import org.springframework.stereotype.Repository;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 public interface NotificationRepository extends MongoRepository<Notification, String> {
 
-    Slice<Notification> findByRecipientId(String recipientId, Pageable pageable);
+    Slice<Notification> findByRecipientId(UUID recipientId, Pageable pageable);
 
     @Query("{ '_id': { $in: ?0 } }")
     @Update("{ '$set': { 'isRead': true } }")
@@ -20,6 +21,6 @@ public interface NotificationRepository extends MongoRepository<Notification, St
 
     @Query("{ 'recipientId': ?0, 'isRead': false }")
     @Update("{ '$set': { 'isRead': true } }")
-    long markAllAsReadByRecipientId(String recipientId);
+    long markAllAsReadByRecipientId(UUID recipientId);
 
 }

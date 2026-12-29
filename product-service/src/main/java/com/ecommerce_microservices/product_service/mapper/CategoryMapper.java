@@ -15,20 +15,22 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface CategoryMapper {
 
-    Category toCategory(CreateCategoryRequest request);
-
     @Mapping(target = "parentId", source = "parent.id")
     CategoryDetailResponse toCategoryDetailResponse(Category category);
 
     @Mapping(target = "parentId", source = "parent.id")
     CategoryPageResponse toCategoryPageResponse(Category category);
 
+    // Create category
+    Category toCategory(CreateCategoryRequest request);
+
     @Mapping(target = "parentId", source = "parent.id")
     CreateCategoryResponse toCreateCategoryResponse(Category category);
 
+    // Update category
+    void updateCategory(@MappingTarget Category category, UpdateCategoryRequest request);
+
     @Mapping(target = "parentId", source = "parent.id")
     UpdateCategoryResponse toUpdateCategoryResponse(Category category);
-
-    void updateCategory(@MappingTarget Category category, UpdateCategoryRequest request);
 
 }

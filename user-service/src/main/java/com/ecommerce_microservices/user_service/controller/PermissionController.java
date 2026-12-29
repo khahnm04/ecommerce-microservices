@@ -22,7 +22,7 @@ public class PermissionController {
         var data = permissionService.getAllPermissions();
         return ApiResponse.<List<PermissionResponse>>builder()
             .code(HttpStatus.OK.value())
-            .message("Get all permissions successfully")
+            .message("Permissions retrieved successfully")
             .data(data)
             .build();
     }

@@ -5,22 +5,22 @@ import com.ecommerce_microservices.user_service.enums.GenderType;
 import lombok.Builder;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.Set;
+import java.util.List;
 import java.util.UUID;
 
-@Builder(toBuilder = true)
+@Builder
 public record UpdateAdminResponse(
 
     UUID id,
     UUID accountId,
     String email,
-    String phoneNumber,
+    String phone,
     String fullName,
     LocalDate dateOfBirth,
     String avatar,
     GenderType gender,
     AccountStatus status,
-    Set<String> roles,
+    List<String> roles,
     Instant createdAt,
     Instant updatedAt,
     Instant deletedAt

@@ -2,6 +2,8 @@ package com.ecommerce_microservices.user_service.service.impl;
 
 import com.ecommerce_microservices.user_service.exception.ErrorCode;
 import com.ecommerce_microservices.user_service.exception.UserServiceException;
+import com.ecommerce_microservices.user_service.enums.TokenType;
+import com.ecommerce_microservices.user_service.enums.PrincipalType;
 import com.ecommerce_microservices.user_service.entity.RedisToken;
 import com.ecommerce_microservices.user_service.entity.Account;
 import com.ecommerce_microservices.user_service.dto.internal.TokenDetails;
@@ -14,6 +16,8 @@ import com.ecommerce_microservices.user_service.service.AuthenticationService;
 import com.ecommerce_microservices.user_service.service.JwtService;
 import com.ecommerce_microservices.user_service.service.RedisTokenService;
 import com.ecommerce_microservices.user_service.repository.AccountRepository;
+import com.ecommerce_microservices.user_service.repository.AdminRepository;
+import com.ecommerce_microservices.user_service.repository.CustomerRepository;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -43,6 +47,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final JwtService jwtService;
     private final RedisTokenService redisTokenService;
     private final AccountRepository accountRepository;
+    private final AdminRepository adminRepository;
+    private final CustomerRepository customerRepository;
 
     @Override
     public LoginResponse login(LoginRequest request) {
@@ -55,6 +61,14 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         Account account = (Account) authenticate.getPrincipal();
         if(account == null) {
             throw new UserServiceException(ErrorCode.ACCOUNT_NOT_FOUND);
+        }
+
+        if (request.principalType() == PrincipalType.ADMIN) {
+            adminRepository.findByAccountIdAndDeletedAtIsNull(account.getId())
+                .orElseThrow(() -> new UserServiceException(ErrorCode.ADMIN_NOT_FOUND));
+        } else {
+            customerRepository.findByAccountIdAndDeletedAtIsNull(account.getId())
+                .orElseThrow(() -> new UserServiceException(ErrorCode.CUSTOMER_NOT_FOUND));
         }
 
         Set<String> roles = account.getAuthorities().stream()
@@ -75,7 +89,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         account.setLastLoginAt(Instant.now());
         accountRepository.save(account);
 
+        log.info("Account authenticated successfully, email: {}", account.getEmail());
         return LoginResponse.builder()
+            .accountId(account.getId())
             .accessToken(accessToken)
             .refreshToken(refreshToken.value())
             .roles(roles)
@@ -94,7 +110,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
         String accountId = authentication.getName();
 
-        SignedJWT signedRefreshToken = jwtService.validateToken(refreshToken);
+        SignedJWT signedRefreshToken = jwtService.validateToken(refreshToken, TokenType.REFRESH_TOKEN);
         String refreshAccountId = signedRefreshToken.getJWTClaimsSet().getSubject();
         String refreshJwtId = signedRefreshToken.getJWTClaimsSet().getJWTID();
 
@@ -111,11 +127,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
         String accessJwtId = jwt.getId();
         Instant accessExpiration = jwt.getExpiresAt();
-
-        long ttl = ChronoUnit.SECONDS.between(
-            Instant.now(),
-            accessExpiration
-        );
+        long ttl = ChronoUnit.SECONDS.between(Instant.now(), accessExpiration);
 
         if (ttl > 0) {
             redisTokenService.saveToken(
@@ -131,9 +143,12 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Override
     public RefreshTokenResponse refreshToken(String refreshToken) {
         try {
-            SignedJWT signedJWT = jwtService.validateToken(refreshToken);
+            SignedJWT signedJWT = jwtService.validateToken(refreshToken, TokenType.REFRESH_TOKEN);
+
+            String refreshTokenJwtId = signedJWT.getJWTClaimsSet().getJWTID();
             UUID accountId = UUID.fromString(signedJWT.getJWTClaimsSet().getSubject());
 
+            // Gen new access token
             Account account = accountRepository.findByIdAndDeletedAtIsNull(accountId)
                 .orElseThrow(() -> new UserServiceException(ErrorCode.ACCOUNT_NOT_FOUND));
 
@@ -143,10 +158,23 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
             String newAccessToken = jwtService.generateAccessToken(accountId, roles);
 
+            // Gen new refresh token
+            redisTokenService.deleteTokenByJwtId(refreshTokenJwtId);
+            TokenDetails newRefreshToken = jwtService.generateRefreshToken(account.getId());
+
+            RedisToken redisToken = RedisToken.builder()
+                .jwtId(newRefreshToken.jwtId())
+                .accountId(account.getId())
+                .expiration(newRefreshToken.ttlSeconds())
+                .build();
+
+            redisTokenService.saveToken(redisToken);
+
             return RefreshTokenResponse.builder()
                 .accessToken(newAccessToken)
-                .refreshToken(refreshToken)
+                .refreshToken(newRefreshToken.value())
                 .build();
+
         } catch (ParseException | JOSEException e) {
             throw new UserServiceException(ErrorCode.TOKEN_INVALID);
         }
@@ -155,14 +183,14 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Override
     public IntrospectResponse introspectToken(IntrospectRequest request) {
         try {
-            SignedJWT signedJWT = jwtService.validateToken(request.token());
+            SignedJWT signedJWT = jwtService.validateToken(request.token(), TokenType.ACCESS_TOKEN);
 
-            String userId = signedJWT.getJWTClaimsSet().getSubject();
+            String accountId = signedJWT.getJWTClaimsSet().getSubject();
             Set<String> roles = extractRoles(signedJWT.getJWTClaimsSet().getClaim("roles"));
 
             return IntrospectResponse.builder()
                 .active(true)
-                .userId(userId)
+                .accountId(accountId)
                 .roles(roles)
                 .build();
 

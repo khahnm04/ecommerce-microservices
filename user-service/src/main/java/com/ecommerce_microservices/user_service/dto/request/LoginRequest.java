@@ -1,8 +1,10 @@
 package com.ecommerce_microservices.user_service.dto.request;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
+import com.ecommerce_microservices.user_service.enums.PrincipalType;
 import org.hibernate.validator.constraints.Length;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Email;
 
 public record LoginRequest(
 
@@ -12,6 +14,9 @@ public record LoginRequest(
 
     @NotBlank(message = "Password is required")
     @Length(min = 8, message = "Password must be at least 8 characters long")
-    String password
+    String password,
+
+    @NotNull(message = "Principal type is required")
+    PrincipalType principalType
 
 ) {}

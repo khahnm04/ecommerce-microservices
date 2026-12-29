@@ -44,12 +44,6 @@ public class Customer extends BaseEntity {
     @Column(name = "avatar", length = 500)
     private String avatar;
 
-    @Column(name = "total_point", nullable = false)
-    private int totalPoint;
-
-    @Column(name = "used_point", nullable = false)
-    private int usedPoint;
-
     @Builder.Default
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)

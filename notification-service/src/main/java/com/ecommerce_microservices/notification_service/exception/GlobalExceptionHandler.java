@@ -32,7 +32,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(NotificationServiceException.class)
-    public ResponseEntity<ErrorResponse> handlerUserServiceException(
+    public ResponseEntity<ErrorResponse> handlerNotificationServiceException(
         NotificationServiceException exception,
         WebRequest request
     ) {

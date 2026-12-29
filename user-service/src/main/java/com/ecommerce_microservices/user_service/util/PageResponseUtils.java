@@ -1,8 +1,8 @@
 package com.ecommerce_microservices.user_service.util;
 
-public final class PageResponseUtil {
+public final class PageResponseUtils {
 
-    private PageResponseUtil() {
+    private PageResponseUtils() {
     }
 
     public static int normalizePage(int page) {

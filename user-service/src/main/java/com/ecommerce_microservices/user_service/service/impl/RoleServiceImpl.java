@@ -14,12 +14,11 @@ import com.ecommerce_microservices.user_service.dto.response.RolePermissionRespo
 import com.ecommerce_microservices.user_service.dto.response.CreateRoleResponse;
 import com.ecommerce_microservices.user_service.dto.response.UpdateRoleResponse;
 import com.ecommerce_microservices.user_service.mapper.RoleMapper;
-import com.ecommerce_microservices.user_service.mapper.PermissionMapper;
 import com.ecommerce_microservices.user_service.service.RoleService;
 import com.ecommerce_microservices.user_service.repository.RoleRepository;
 import com.ecommerce_microservices.user_service.repository.PermissionRepository;
 import com.ecommerce_microservices.user_service.repository.specification.RoleSpecification;
-import com.ecommerce_microservices.user_service.util.PageResponseUtil;
+import com.ecommerce_microservices.user_service.util.PageResponseUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,7 +51,6 @@ import static com.ecommerce_microservices.user_service.constant.PermissionConsta
 public class RoleServiceImpl implements RoleService {
 
     private final RoleMapper roleMapper;
-    private final PermissionMapper permissionMapper;
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
 
@@ -61,19 +59,15 @@ public class RoleServiceImpl implements RoleService {
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ROLE_VIEW + "')")
     public RoleDetailResponse getRoleDetailById(UUID id) {
         Role role = getRoleById(id);
-        return roleMapper.toRoleDetailResponse(role).toBuilder()
-            .permissions(role.getPermissions().stream()
-                .map(permissionMapper::toPermissionResponse)
-                .collect(Collectors.toSet()))
-            .build();
+        return roleMapper.toRoleDetailResponse(role);
     }
 
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ROLE_VIEW + "')")
     public PageResponse<RolePageResponse> getAllRoles(int page, int size, RoleSearchRequest request) {
-        page = PageResponseUtil.normalizePage(page);
-        size = PageResponseUtil.normalizeSize(size);
+        page = PageResponseUtils.normalizePage(page);
+        size = PageResponseUtils.normalizeSize(size);
         Sort sort = Sort.by(Role::getCreatedAt).descending();
 
         Pageable pageable = PageRequest.of(page - 1, size, sort);
@@ -99,11 +93,7 @@ public class RoleServiceImpl implements RoleService {
     public List<RolePermissionResponse> getPermissionByRoleCodes(List<String> roleCodes) {
         List<Role> roles = roleRepository.findPermissionByRoleCodes(roleCodes);
         return roles.stream()
-            .map(role -> roleMapper.toRolePermissionResponse(role).toBuilder()
-                .permissions(role.getPermissions().stream()
-                    .map(Permission::getCode)
-                    .collect(Collectors.toCollection(ArrayList::new)))
-                .build())
+            .map(roleMapper::toRolePermissionResponse)
             .collect(Collectors.toCollection(ArrayList::new));
     }
 
@@ -112,6 +102,7 @@ public class RoleServiceImpl implements RoleService {
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ROLE_CREATE + "')")
     public CreateRoleResponse createRole(CreateRoleRequest request) {
         Role role = roleMapper.toRole(request);
+
         List<Permission> permissions = permissionRepository.findAllById(request.permissions());
         permissions.forEach(role::addPermission);
 
@@ -121,12 +112,7 @@ public class RoleServiceImpl implements RoleService {
             log.warn("Role creation failed, duplicate entry: code={}", role.getCode());
             throw new UserServiceException(ErrorCode.ROLE_ALREADY_EXISTS);
         }
-
-        return roleMapper.toCreateRoleResponse(role).toBuilder()
-            .permissions(permissions.stream()
-                .map(Permission::getCode)
-                .toList())
-            .build();
+        return roleMapper.toCreateRoleResponse(role);
     }
 
     @Override
@@ -137,22 +123,17 @@ public class RoleServiceImpl implements RoleService {
         Role role = getRoleById(id);
         roleMapper.updateRole(role, request);
 
+        List<Permission> permissions = permissionRepository.findAllById(request.permissions());
+        role.getPermissions().retainAll(permissions);
+        role.getPermissions().addAll(permissions);
+
         try {
             role = roleRepository.saveAndFlush(role);
         } catch (DataIntegrityViolationException exception) {
             log.warn("Role update failed, duplicate entry: code={}", role.getCode());
             throw new UserServiceException(ErrorCode.ROLE_ALREADY_EXISTS);
         }
-
-        List<Permission> permissions = permissionRepository.findAllById(request.permissions());
-        role.getPermissions().retainAll(permissions);
-        role.getPermissions().addAll(permissions);
-
-        return roleMapper.toUpdateRoleResponse(role).toBuilder()
-            .permissions(permissions.stream()
-                .map(Permission::getCode)
-                .toList())
-            .build();
+        return roleMapper.toUpdateRoleResponse(role);
     }
 
     @Override
@@ -166,8 +147,8 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ROLE_TRASH + "')")
     @CacheEvict(value = ROLE_PERMISSIONS_CACHE, allEntries = true)
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ROLE_TRASH + "')")
     public void softDeleteRole(UUID id) {
         Role role = getRoleById(id);
         role.setDeletedAt(Instant.now());
@@ -175,8 +156,8 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ROLE_DELETE + "')")
     @CacheEvict(value = ROLE_PERMISSIONS_CACHE, allEntries = true)
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ROLE_DELETE + "')")
     public void hardDeleteRole(UUID id) {
         Role role = getSoftDeletedRoleById(id);
         roleRepository.delete(role);

@@ -42,8 +42,8 @@ public class Account extends BaseEntity implements UserDetails {
     @Column(name = "email", nullable = false, unique = true)
     private String email;
 
-    @Column(name = "phone_number", unique = true, length = 20)
-    private String phoneNumber;
+    @Column(name = "phone", unique = true, length = 20)
+    private String phone;
 
     @Column(name = "password", length = 500)
     private String password;

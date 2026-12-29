@@ -1,5 +1,7 @@
 package com.ecommerce_microservices.media_service.exception;
 
+import com.ecommerce_microservices.media_service.dto.response.ErrorResponse;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -36,7 +38,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MediaServiceException.class)
-    public ResponseEntity<ErrorResponse> handlerUserServiceException(
+    public ResponseEntity<ErrorResponse> handlerMediaServiceException(
         MediaServiceException exception,
         WebRequest request
     ) {
@@ -49,6 +51,23 @@ public class GlobalExceptionHandler {
             .build();
 
         return ResponseEntity.status(exception.getErrorCode().getHttpStatus()).body(response);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<ErrorResponse> handleAccessDenied(
+        AccessDeniedException exception,
+        WebRequest request
+    ) {
+        ErrorCode errorCode = ErrorCode.FORBIDDEN;
+        ErrorResponse body = ErrorResponse.builder()
+            .timestamp(new Date().getTime())
+            .code(errorCode.getCode())
+            .message(exception.getMessage())
+            .error(errorCode.getHttpStatus().getReasonPhrase())
+            .path(request.getDescription(false).replace("uri=", ""))
+            .build();
+
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(body);
     }
 
     @ExceptionHandler(value = MethodArgumentNotValidException.class)

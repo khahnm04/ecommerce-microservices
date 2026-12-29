@@ -3,8 +3,8 @@ package com.ecommerce_microservices.user_service.service.impl;
 import com.ecommerce_microservices.user_service.entity.RedisToken;
 import com.ecommerce_microservices.user_service.service.RedisTokenService;
 import com.ecommerce_microservices.user_service.repository.RedisTokenRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor

@@ -16,7 +16,7 @@ public interface CustomerService {
 
     PageResponse<CustomerPageResponse> getAllCustomers(int page, int size, CustomerSearchRequest request);
 
-    CustomerDetailResponse getCustomerByAccountId(UUID accountId);
+    CustomerDetailResponse getCustomerDetailByAccountId(UUID accountId);
 
     CreateCustomerResponse createCustomer(CreateCustomerRequest request);
 

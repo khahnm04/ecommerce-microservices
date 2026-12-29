@@ -7,6 +7,7 @@ import com.ecommerce_microservices.user_service.dto.response.LoginResponse;
 import com.ecommerce_microservices.user_service.dto.response.RefreshTokenResponse;
 import com.ecommerce_microservices.user_service.dto.response.IntrospectResponse;
 import com.ecommerce_microservices.user_service.service.AuthenticationService;
+import com.ecommerce_microservices.user_service.util.CookieUtils;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,7 +16,6 @@ import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.http.HttpStatus;
 import com.nimbusds.jose.JOSEException;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.Cookie;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import java.text.ParseException;
@@ -33,24 +33,11 @@ public class AuthenticationController {
         HttpServletResponse response
     ) {
         var data = authenticationService.login(request);
-
-        Cookie cookie = new Cookie("refresh_token", data.refreshToken());
-        cookie.setHttpOnly(true);
-        cookie.setSecure(false);
-        cookie.setPath("/");
-        cookie.setMaxAge(14 * 24 * 60 * 60);
-        response.addCookie(cookie);
-
-        LoginResponse responseData = LoginResponse.builder()
-            .accessToken(data.accessToken())
-            .refreshToken(null)
-            .roles(data.roles())
-            .build();
-
+        CookieUtils.addRefreshToken(response, data.refreshToken());
         return ApiResponse.<LoginResponse>builder()
             .code(HttpStatus.OK.value())
             .message("Login successful")
-            .data(responseData)
+            .data(data)
             .build();
     }
 
@@ -60,14 +47,7 @@ public class AuthenticationController {
         HttpServletResponse response
     ) throws ParseException, JOSEException {
         authenticationService.logout(refreshToken);
-
-        Cookie cookie = new Cookie("refresh_token", "");
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);
-        cookie.setSecure(false);
-        cookie.setMaxAge(0);
-        response.addCookie(cookie);
-
+        CookieUtils.removeRefreshToken(response);
         return ApiResponse.<Void>builder()
             .code(HttpStatus.OK.value())
             .message("Logout successful")
@@ -76,19 +56,15 @@ public class AuthenticationController {
 
     @PostMapping("/refresh-token")
     ApiResponse<RefreshTokenResponse> refreshToken(
-        @CookieValue("refresh_token") String refreshToken
+        @CookieValue("refresh_token") String refreshToken,
+        HttpServletResponse response
     ) {
         var data = authenticationService.refreshToken(refreshToken);
-
-        RefreshTokenResponse responseData = RefreshTokenResponse.builder()
-            .accessToken(data.accessToken())
-            .refreshToken(null)
-            .build();
-
+        CookieUtils.addRefreshToken(response, data.refreshToken());
         return ApiResponse.<RefreshTokenResponse>builder()
             .code(HttpStatus.OK.value())
             .message("Token refreshed successfully")
-            .data(responseData)
+            .data(data)
             .build();
     }
 

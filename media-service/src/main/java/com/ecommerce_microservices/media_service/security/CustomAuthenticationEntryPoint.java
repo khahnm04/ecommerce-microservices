@@ -1,7 +1,7 @@
-package com.ecommerce_microservices.media_service.configuration;
+package com.ecommerce_microservices.media_service.security;
 
-import com.ecommerce_microservices.media_service.exception.ErrorResponse;
 import com.ecommerce_microservices.media_service.exception.ErrorCode;
+import com.ecommerce_microservices.media_service.dto.response.ErrorResponse;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
@@ -10,7 +10,6 @@ import org.jspecify.annotations.NonNull;
 import tools.jackson.databind.json.JsonMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.ServletException;
 import lombok.RequiredArgsConstructor;
 import java.io.IOException;
 
@@ -25,7 +24,7 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
         @NonNull HttpServletRequest request,
         @NonNull HttpServletResponse response,
         @NonNull AuthenticationException authException
-    ) throws IOException, ServletException {
+    ) throws IOException {
         ErrorCode errorCode = ErrorCode.UNAUTHORIZED;
         response.setStatus(errorCode.getCode());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);

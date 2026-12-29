@@ -1,24 +1,22 @@
 server:
-  port: 8083
+  port: ${SERVER_PORT:8084}
 
 spring:
   application:
     name: media-service
-  config:
-    import: "optional:file:./media-service/.env[.properties]"
   servlet:
     multipart:
       max-file-size: 50MB
       max-request-size: 50MB
 
-aws:
+cloudflare:
   credentials:
     access-key: ${ACCESS_KEY}
     secret-key: ${SECRET_KEY}
-  region:
-    static: ${REGION}
-  s3:
-    bucket: ${BUCKET_NAME}
+  region: ${REGION:auto}
+  public-url: ${PUBLIC_URL}
+  endpoint: ${ENDPOINT}
+  bucket: ${BUCKET:ecommerce-microservices-media-files}
 
 eureka:
   instance:

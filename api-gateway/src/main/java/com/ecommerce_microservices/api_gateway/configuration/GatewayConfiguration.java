@@ -28,7 +28,7 @@ public class GatewayConfiguration {
                 .uri("lb://SEARCH-SERVICE")
             )
             .route("media-service", predicateSpec -> predicateSpec
-                .path("/api/v1/s3/**")
+                .path("/api/v1/r2/**")
                 .uri("lb://MEDIA-SERVICE")
             )
             .route("notification-service", predicateSpec -> predicateSpec

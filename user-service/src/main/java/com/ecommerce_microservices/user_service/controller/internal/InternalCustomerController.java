@@ -1,4 +1,4 @@
-package com.ecommerce_microservices.user_service.controller;
+package com.ecommerce_microservices.user_service.controller.internal;
 
 import com.ecommerce_microservices.user_service.dto.response.ApiResponse;
 import com.ecommerce_microservices.user_service.dto.response.CustomerDetailResponse;
@@ -24,7 +24,7 @@ public class InternalCustomerController {
     public ApiResponse<CustomerDetailResponse> getCustomerByAccountId(
         @RequestParam UUID accountId
     ) {
-        var data = customerService.getCustomerByAccountId(accountId);
+        var data = customerService.getCustomerDetailByAccountId(accountId);
         return ApiResponse.<CustomerDetailResponse>builder()
             .code(HttpStatus.OK.value())
             .message("Customer retrieved successfully")

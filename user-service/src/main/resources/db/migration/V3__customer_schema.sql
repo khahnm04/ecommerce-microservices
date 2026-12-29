@@ -11,8 +11,6 @@ CREATE TABLE customers (
     date_of_birth  DATE,
     avatar         VARCHAR(500),
     gender         gender_type NOT NULL DEFAULT 'OTHER',
-    total_point    INT NOT NULL DEFAULT 0,
-    used_point     INT NOT NULL DEFAULT 0,
     created_at     TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at     TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     deleted_at     TIMESTAMPTZ,

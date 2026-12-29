@@ -19,10 +19,9 @@ public interface AttributeMapper {
 
     AttributeDetailResponse toAttributeDetailResponse(Attribute attribute);
 
-    AttributeDetailResponse.AttributeValueDetailResponse toAttributeValueDetailResponse(AttributeValue attributeValue);
-
     AttributePageResponse toAttributePageResponse(Attribute attribute);
 
+    // Create attribute and attribute value
     @Mapping(target = "attributeValues", ignore = true)
     Attribute toAttribute(CreateAttributeRequest request);
 
@@ -30,13 +29,10 @@ public interface AttributeMapper {
 
     CreateAttributeResponse toCreateAttributeResponse(Attribute attribute);
 
-    CreateAttributeResponse.CreateAttributeValueResponse toCreateAttributeValueResponse(AttributeValue attributeValue);
-
+    // Update attribute and attribute value
     @Mapping(target = "attributeValues", ignore = true)
     void updateAttribute(@MappingTarget Attribute attribute, UpdateAttributeRequest request);
 
     UpdateAttributeResponse toUpdateAttributeResponse(Attribute attribute);
-
-    UpdateAttributeResponse.UpdateAttributeValueResponse toUpdateAttributeValueResponse(AttributeValue attributeValue);
 
 }

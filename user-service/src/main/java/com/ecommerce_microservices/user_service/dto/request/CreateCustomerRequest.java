@@ -10,8 +10,8 @@ public record CreateCustomerRequest(
     @NotBlank(message = "Email is required")
     String email,
 
-    @NotBlank(message = "Phone number is required")
-    String phoneNumber,
+    @NotBlank(message = "Phone is required")
+    String phone,
 
     @NotBlank(message = "Password is required")
     String password,

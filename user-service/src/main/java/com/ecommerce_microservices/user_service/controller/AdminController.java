@@ -9,7 +9,10 @@ import com.ecommerce_microservices.user_service.dto.response.AdminDetailResponse
 import com.ecommerce_microservices.user_service.dto.response.AdminPageResponse;
 import com.ecommerce_microservices.user_service.dto.response.CreateAdminResponse;
 import com.ecommerce_microservices.user_service.dto.response.UpdateAdminResponse;
+import com.ecommerce_microservices.user_service.dto.response.UpdateAvatarAdminResponse;
 import com.ecommerce_microservices.user_service.service.AdminService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -22,11 +25,13 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.HttpStatus;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import java.util.Objects;
 import java.util.UUID;
 
 @Validated
@@ -85,6 +90,20 @@ public class AdminController {
         return ApiResponse.<UpdateAdminResponse>builder()
             .code(HttpStatus.OK.value())
             .message("Admin updated successfully")
+            .data(data)
+            .build();
+    }
+
+    @PatchMapping("/avatar")
+    ApiResponse<UpdateAvatarAdminResponse> updateAvatar(
+        @AuthenticationPrincipal Jwt jwt,
+        @RequestParam MultipartFile file
+    ) {
+        UUID accountId = UUID.fromString(Objects.requireNonNull(jwt.getSubject()));
+        var data = adminService.updateAvatar(accountId, file);
+        return ApiResponse.<UpdateAvatarAdminResponse>builder()
+            .code(HttpStatus.OK.value())
+            .message("Admin avatar updated successfully")
             .data(data)
             .build();
     }

@@ -15,7 +15,7 @@ public class AccountEventProducer {
 
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
-    public void send(AccountCreatedEvent event) {
+    public void sendAccountCreated(AccountCreatedEvent event) {
         String accountId = String.valueOf(event.accountId());
         kafkaTemplate.send(ACCOUNT_CREATED_TOPIC, accountId, event)
             .whenComplete((_, exception) -> {
