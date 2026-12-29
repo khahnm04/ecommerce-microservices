@@ -2,6 +2,7 @@ package com.ecommerce_microservices.order_service.configuration;
 
 import com.ecommerce_microservices.order_service.client.UserClient;
 import com.ecommerce_microservices.order_service.client.InventoryClient;
+import com.ecommerce_microservices.order_service.client.ProductClient;
 import com.ecommerce_microservices.order_service.interceptor.HttpClientInterceptor;
 import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 import org.springframework.web.client.support.RestClientAdapter;
@@ -56,6 +57,20 @@ public class HttpClientConfiguration {
             .build();
 
         return proxyFactory.createClient(InventoryClient.class);
+    }
+
+    @Bean
+    ProductClient productClient() {
+        RestClient restClient = builder()
+            .baseUrl("http://PRODUCT-SERVICE")
+            .requestInterceptor(httpClientInterceptor)
+            .build();
+
+        HttpServiceProxyFactory proxyFactory = HttpServiceProxyFactory
+            .builderFor(RestClientAdapter.create(restClient))
+            .build();
+
+        return proxyFactory.createClient(ProductClient.class);
     }
 
 }

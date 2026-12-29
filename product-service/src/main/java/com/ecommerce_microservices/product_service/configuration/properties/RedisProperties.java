@@ -13,6 +13,6 @@ public class RedisProperties {
 
     private String host;
     private int port;
-    String password;
+    private String password;
 
 }

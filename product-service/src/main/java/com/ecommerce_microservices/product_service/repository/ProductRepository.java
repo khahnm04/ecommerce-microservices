@@ -12,14 +12,14 @@ import java.util.UUID;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpecificationExecutor<Product> {
 
-    @EntityGraph(attributePaths = "categories")
+    @EntityGraph(attributePaths = {"categories"})
     Optional<Product> findByIdAndDeletedAtIsNull(UUID id);
 
     Optional<Product> findByIdAndDeletedAtIsNotNull(UUID id);
 
     @Query("""
         SELECT p FROM Product p
-        LEFT JOIN FETCH p.variants v
+        LEFT JOIN FETCH p.productVariants v
         LEFT JOIN FETCH v.attributeValues av
         LEFT JOIN FETCH av.attribute
         WHERE p.id = :id AND p.deletedAt IS NULL

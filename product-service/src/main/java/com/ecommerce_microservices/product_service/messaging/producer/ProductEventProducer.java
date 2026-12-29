@@ -20,9 +20,9 @@ public class ProductEventProducer {
     public void sendProductVariantCreated(ProductVariantCreatedEvent event) {
         String productId = String.valueOf(event.productId());
         kafkaTemplate.send(PRODUCT_VARIANT_CREATED_TOPIC, productId, event)
-            .whenComplete((_, ex) -> {
-                if (ex != null) {
-                    log.error("Failed to send ProductVariantCreatedEvent for productId: {}", productId, ex);
+            .whenComplete((_, exception) -> {
+                if (exception != null) {
+                    log.error("Failed to send ProductVariantCreatedEvent for productId: {}", productId, exception);
                 } else {
                     log.info("ProductVariantCreatedEvent sent successfully for productId: {}", productId);
                 }
@@ -32,9 +32,9 @@ public class ProductEventProducer {
     public void sendProductVariantUpdated(ProductVariantUpdatedEvent event) {
         String productId = String.valueOf(event.productId());
         kafkaTemplate.send(PRODUCT_VARIANT_UPDATED_TOPIC, productId, event)
-            .whenComplete((_, ex) -> {
-                if (ex != null) {
-                    log.error("Failed to send ProductVariantUpdatedEvent for productId: {}", productId, ex);
+            .whenComplete((_, exception) -> {
+                if (exception != null) {
+                    log.error("Failed to send ProductVariantUpdatedEvent for productId: {}", productId, exception);
                 } else {
                     log.info("ProductVariantUpdatedEvent sent successfully for productId: {}", productId);
                 }

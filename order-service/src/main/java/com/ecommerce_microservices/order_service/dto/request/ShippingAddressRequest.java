@@ -2,26 +2,27 @@ package com.ecommerce_microservices.order_service.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import java.math.BigDecimal;
 
 public record ShippingAddressRequest(
 
     @NotBlank(message = "Recipient name is required")
     String recipientName,
 
-    @NotBlank(message = "Phone number is required")
+    @NotBlank(message = "Phone is required")
     @Pattern(regexp = "^(0|\\+84)[35789]\\d{8}$", message = "Phone number is invalid")
-    String phoneNumber,
+    String recipientPhone,
 
     @NotBlank(message = "Province is required")
     String province,
-
-    @NotBlank(message = "District is required")
-    String district,
 
     @NotBlank(message = "Ward is required")
     String ward,
 
     @NotBlank(message = "Detail address is required")
-    String detailAddress
+    String detailAddress,
+
+    BigDecimal latitude,
+    BigDecimal longitude
 
 ) {}

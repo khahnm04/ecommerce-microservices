@@ -57,13 +57,6 @@ public class Order extends BaseEntity {
     @Column(name = "discount_amount", nullable = false, precision = 15, scale = 2)
     private BigDecimal discountAmount = BigDecimal.ZERO;
 
-    @Column(name = "used_point", nullable = false)
-    private int usedPoint;
-
-    @Builder.Default
-    @Column(name = "point_discount_amount", nullable = false, precision = 15, scale = 2)
-    private BigDecimal pointDiscountAmount = BigDecimal.ZERO;
-
     @Column(name = "total_price", nullable = false, precision = 15, scale = 2)
     private BigDecimal totalPrice;
 

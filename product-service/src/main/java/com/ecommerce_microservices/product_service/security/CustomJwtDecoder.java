@@ -23,8 +23,8 @@ public class CustomJwtDecoder implements JwtDecoder {
                 signedJWT.getHeader().toJSONObject(),
                 signedJWT.getJWTClaimsSet().toJSONObject()
             );
-        } catch (ParseException e) {
-            throw new RuntimeException(e);
+        } catch (ParseException exception) {
+            throw new RuntimeException(exception);
         }
     }
 

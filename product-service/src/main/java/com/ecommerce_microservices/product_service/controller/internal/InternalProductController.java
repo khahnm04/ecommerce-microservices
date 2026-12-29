@@ -1,4 +1,4 @@
-package com.ecommerce_microservices.product_service.controller;
+package com.ecommerce_microservices.product_service.controller.internal;
 
 import com.ecommerce_microservices.product_service.dto.response.ApiResponse;
 import com.ecommerce_microservices.product_service.dto.response.ProductVariantResponse;
@@ -24,10 +24,11 @@ public class InternalProductController {
     ApiResponse<List<ProductVariantResponse>> getProductVariantsByIds(
         @RequestParam Set<UUID> productVariantIds
     ) {
+        var data = productService.getProductVariantsByIds(productVariantIds);
         return ApiResponse.<List<ProductVariantResponse>>builder()
             .code(HttpStatus.OK.value())
             .message("Product variants retrieved successfully")
-            .data(productService.getProductVariantsByIds(productVariantIds))
+            .data(data)
             .build();
     }
 

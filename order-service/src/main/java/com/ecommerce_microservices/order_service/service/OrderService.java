@@ -6,6 +6,6 @@ import java.util.UUID;
 
 public interface OrderService {
 
-    CreateOrderResponse createOrder(UUID userId, CreateOrderRequest request);
+    CreateOrderResponse createOrder(UUID accountId, CreateOrderRequest request);
 
 }

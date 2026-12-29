@@ -1,4 +1,4 @@
-package com.ecommerce_microservices.inventory_service.controller;
+package com.ecommerce_microservices.inventory_service.controller.internal;
 
 import com.ecommerce_microservices.inventory_service.dto.request.CheckStockQuantityRequest;
 import com.ecommerce_microservices.inventory_service.dto.response.ApiResponse;

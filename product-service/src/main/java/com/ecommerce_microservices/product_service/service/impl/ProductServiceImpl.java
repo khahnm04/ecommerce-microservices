@@ -29,7 +29,6 @@ import com.ecommerce_microservices.product_service.repository.AttributeValueRepo
 import com.ecommerce_microservices.product_service.repository.specification.ProductSpecification;
 import com.ecommerce_microservices.product_service.util.PageResponseUtil;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.jpa.domain.Specification;
@@ -108,7 +107,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional(readOnly = true)
     public List<ProductVariantResponse> getProductVariantsByIds(Set<UUID> productVariantIds) {
-        List<ProductVariant> productVariants = productVariantRepository.findAllById(productVariantIds);
+        List<ProductVariant> productVariants = productVariantRepository.findAllByIdIn(productVariantIds);
         return productVariants.stream()
             .map(productVariant -> {
                 Product product = productVariant.getProduct();
@@ -127,7 +126,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('" + PRODUCT_CREATE + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PRODUCT_CREATE + "')")
     public CreateProductResponse createProduct(CreateProductRequest request) {
         Product product = productMapper.toProduct(request);
         product.setStatus(request.status() == null ? ProductStatus.ACTIVE : request.status());
@@ -135,7 +134,7 @@ public class ProductServiceImpl implements ProductService {
         List<Category> categories = categoryRepository.findAllById(request.categories());
         categories.forEach(product::addCategory);
 
-        createVariants(product, request.variants());
+        createProductVariants(product, request.productVariants());
         syncPriceAndDiscount(product);
 
         try {
@@ -145,18 +144,18 @@ public class ProductServiceImpl implements ProductService {
             throw new ProductServiceException(ErrorCode.PRODUCT_ALREADY_EXISTS);
         }
 
-        Map<String, Integer> stockBySkuMap = request.variants().stream()
+        Map<String, Integer> stockQuantityBySkuMap = request.productVariants().stream()
             .collect(Collectors.toMap(
-                variantRequest -> variantRequest.sku().trim(),
-                CreateProductRequest.CreateVariantItem::stockQuantity
+                productVariantItem -> productVariantItem.sku().trim(),
+                CreateProductRequest.ProductVariantItem::stockQuantity
             ));
 
         ProductVariantCreatedEvent productVariantCreatedEvent = ProductVariantCreatedEvent.builder()
             .productId(product.getId())
-            .items(product.getVariants().stream()
-                .map(variant -> ProductVariantCreatedEvent.ProductVariantItemEvent.builder()
-                    .productVariantId(variant.getId())
-                    .stockQuantity(stockBySkuMap.get(variant.getSku().trim()))
+            .items(product.getProductVariants().stream()
+                .map(productVariant -> ProductVariantCreatedEvent.ProductVariantItemEvent.builder()
+                    .productVariantId(productVariant.getId())
+                    .stockQuantity(stockQuantityBySkuMap.get(productVariant.getSku().trim()))
                     .build())
                 .toList())
             .build();
@@ -169,7 +168,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('" + PRODUCT_UPDATE + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PRODUCT_UPDATE + "')")
     public UpdateProductResponse updateProduct(UUID id, UpdateProductRequest request) {
         Product product = getProductById(id);
         productRepository.findWithVariantsById(id);
@@ -179,7 +178,11 @@ public class ProductServiceImpl implements ProductService {
         product.getCategories().retainAll(categories);
         product.getCategories().addAll(categories);
 
-        updateVariants(product, request.variants());
+        Set<UUID> oldProductVariantIds = product.getProductVariants().stream()
+            .map(ProductVariant::getId)
+            .collect(Collectors.toSet());
+
+        updateProductVariants(product, request.productVariants());
         syncPriceAndDiscount(product);
 
         try {
@@ -189,23 +192,39 @@ public class ProductServiceImpl implements ProductService {
             throw new ProductServiceException(ErrorCode.PRODUCT_ALREADY_EXISTS);
         }
 
-        Map<String, Integer> stockBySkuMap = request.variants().stream()
+        Map<String, Integer> stockQuantityBySkuMap = request.productVariants().stream()
             .collect(Collectors.toMap(
-                variantRequest -> variantRequest.sku().trim(),
-                UpdateProductRequest.UpdateVariantItem::stockQuantity
+                productVariantItem -> productVariantItem.sku().trim(),
+                UpdateProductRequest.ProductVariantItem::stockQuantity
             ));
 
-        ProductVariantUpdatedEvent productVariantUpdatedEvent = ProductVariantUpdatedEvent.builder()
-            .productId(product.getId())
-            .items(product.getVariants().stream()
-                .map(variant -> ProductVariantUpdatedEvent.ProductVariantItemEvent.builder()
-                    .productVariantId(variant.getId())
-                    .stockQuantity(stockBySkuMap.get(variant.getSku().trim()))
-                    .build())
-                .toList())
-            .build();
+        Map<Boolean, List<ProductVariant>> productVariants = product.getProductVariants().stream()
+            .filter(productVariant -> productVariant.getDeletedAt() == null)
+            .collect(Collectors.partitioningBy(productVariant -> !oldProductVariantIds.contains(productVariant.getId())));
 
-        productEventProducer.sendProductVariantUpdated(productVariantUpdatedEvent);
+        if (!productVariants.get(true).isEmpty()) {
+            productEventProducer.sendProductVariantCreated(ProductVariantCreatedEvent.builder()
+                .productId(product.getId())
+                .items(productVariants.get(true).stream()
+                    .map(productVariant -> ProductVariantCreatedEvent.ProductVariantItemEvent.builder()
+                        .productVariantId(productVariant.getId())
+                        .stockQuantity(stockQuantityBySkuMap.get(productVariant.getSku().trim()))
+                        .build())
+                    .toList())
+                .build());
+        }
+
+        if (!productVariants.get(false).isEmpty()) {
+            productEventProducer.sendProductVariantUpdated(ProductVariantUpdatedEvent.builder()
+                .productId(product.getId())
+                .items(productVariants.get(false).stream()
+                    .map(productVariant -> ProductVariantUpdatedEvent.ProductVariantItemEvent.builder()
+                        .productVariantId(productVariant.getId())
+                        .stockQuantity(stockQuantityBySkuMap.get(productVariant.getSku().trim()))
+                        .build())
+                    .toList())
+                .build());
+        }
 
         log.info("Product updated successfully, productId={}", product.getId());
         return productMapper.toUpdateProductResponse(product);
@@ -228,7 +247,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('" + PRODUCT_TRASH + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PRODUCT_TRASH + "')")
     public void restoreProduct(UUID id) {
         Product product = getSoftDeletedProductById(id);
         product.setDeletedAt(null);
@@ -236,7 +255,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('" + PRODUCT_TRASH + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PRODUCT_TRASH + "')")
     public void softDeleteProduct(UUID id) {
         Product product = getProductById(id);
         product.setDeletedAt(Instant.now());
@@ -244,7 +263,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('" + PRODUCT_DELETE + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PRODUCT_DELETE + "')")
     public void hardDeleteProduct(UUID id) {
         Product product = getSoftDeletedProductById(id);
         productRepository.delete(product);
@@ -260,15 +279,15 @@ public class ProductServiceImpl implements ProductService {
             .orElseThrow(() -> new ProductServiceException(ErrorCode.PRODUCT_NOT_FOUND));
     }
 
-    private void createVariants(Product product, Set<CreateProductRequest.CreateVariantItem> variantRequests) {
+    private void createProductVariants(Product product, List<CreateProductRequest.ProductVariantItem> productVariantItems) {
         Set<String> skus = new HashSet<>();
-        variantRequests.forEach(variantRequest -> {
+        productVariantItems.forEach(variantRequest -> {
             if (!skus.add(variantRequest.sku().trim())) {
                 throw new ProductServiceException(ErrorCode.SKU_DUPLICATED);
             }
         });
 
-        Set<UUID> attributeValueIds = variantRequests.stream()
+        Set<UUID> attributeValueIds = productVariantItems.stream()
             .flatMap(variantRequest -> variantRequest.attributeValues().stream())
             .collect(Collectors.toSet());
 
@@ -276,27 +295,27 @@ public class ProductServiceImpl implements ProductService {
             .stream()
             .collect(Collectors.toMap(AttributeValue::getId, Function.identity()));
 
-        variantRequests.forEach(variantRequest -> {
+        productVariantItems.forEach(variantRequest -> {
             ProductVariant variant = productMapper.toProductVariant(variantRequest);
             variantRequest.attributeValues().forEach(id -> variant.addAttributeValue(valueMap.get(id)));
             product.addVariant(variant);
         });
     }
 
-    private void updateVariants(Product product, Set<UpdateProductRequest.UpdateVariantItem> variantRequests) {
+    private void updateProductVariants(Product product, List<UpdateProductRequest.ProductVariantItem> productVariantItems) {
         Set<String> skus = new HashSet<>();
-        variantRequests.forEach(variantRequest -> {
+        productVariantItems.forEach(variantRequest -> {
             if (!skus.add(variantRequest.sku().trim())) {
                 throw new ProductServiceException(ErrorCode.SKU_DUPLICATED);
             }
         });
 
-        Map<UUID, ProductVariant> existingVariants = product.getVariants().stream()
+        Map<UUID, ProductVariant> existingVariants = product.getProductVariants().stream()
             .filter(variant -> variant.getDeletedAt() == null)
             .collect(Collectors.toMap(ProductVariant::getId, Function.identity()));
 
-        Set<UUID> attributeValueIds = variantRequests.stream()
-            .flatMap(variantRequest -> variantRequest.attributeValues().stream())
+        Set<UUID> attributeValueIds = productVariantItems.stream()
+            .flatMap(productVariantItem -> productVariantItem.attributeValues().stream())
             .collect(Collectors.toSet());
 
         Map<UUID, AttributeValue> attributeValueMap = attributeValueRepository.findAllByIdIn(attributeValueIds)
@@ -304,18 +323,18 @@ public class ProductServiceImpl implements ProductService {
             .collect(Collectors.toMap(AttributeValue::getId, Function.identity()));
 
         Set<UUID> variantIds = new HashSet<>();
-        variantRequests.forEach(variantRequest -> {
-            Set<AttributeValue> newAttributeValues = variantRequest.attributeValues().stream()
+        productVariantItems.forEach(productVariantItem -> {
+            Set<AttributeValue> newAttributeValues = productVariantItem.attributeValues().stream()
                 .map(attributeValueMap::get)
                 .collect(Collectors.toSet());
 
-            if (variantRequest.id() == null) {
-                ProductVariant variant = productMapper.toProductVariant(variantRequest);
+            if (productVariantItem.id() == null) {
+                ProductVariant variant = productMapper.toProductVariant(productVariantItem);
                 newAttributeValues.forEach(variant::addAttributeValue);
                 product.addVariant(variant);
             } else {
-                ProductVariant variant = existingVariants.get(variantRequest.id());
-                productMapper.updateProductVariant(variant, variantRequest);
+                ProductVariant variant = existingVariants.get(productVariantItem.id());
+                productMapper.updateProductVariant(variant, productVariantItem);
 
                 variant.getAttributeValues().retainAll(newAttributeValues);
                 variant.getAttributeValues().addAll(newAttributeValues);
@@ -332,7 +351,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     private void syncPriceAndDiscount(Product product) {
-        product.getVariants().stream()
+        product.getProductVariants().stream()
             .min(Comparator.comparing(ProductVariant::getPriceNew))
             .ifPresent(productVariant -> {
                 BigDecimal priceOld = productVariant.getPriceOld();

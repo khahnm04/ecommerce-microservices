@@ -48,7 +48,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('" + CATEGORY_VIEW + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + CATEGORY_VIEW + "')")
     public CategoryDetailResponse getCategoryDetailById(UUID id) {
         Category category = getCategoryById(id);
         return categoryMapper.toCategoryDetailResponse(category);
@@ -81,7 +81,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('" + CATEGORY_CREATE + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + CATEGORY_CREATE + "')")
     public CreateCategoryResponse createCategory(CreateCategoryRequest request) {
         Category category = categoryMapper.toCategory(request);
         category.setStatus(request.status() == null ? CategoryStatus.ACTIVE : request.status());
@@ -102,7 +102,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('" + CATEGORY_UPDATE + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + CATEGORY_UPDATE + "')")
     public UpdateCategoryResponse updateCategory(UUID id, UpdateCategoryRequest request) {
         Category category = getCategoryById(id);
         categoryMapper.updateCategory(category, request);
@@ -126,7 +126,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('" + CATEGORY_TRASH + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + CATEGORY_TRASH + "')")
     public void restoreCategory(UUID id) {
         Category category = getSoftDeletedCategoryById(id);
         category.setDeletedAt(null);
@@ -134,7 +134,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('" + CATEGORY_TRASH + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + CATEGORY_TRASH + "')")
     public void softDeleteCategory(UUID id) {
         Category category = getCategoryById(id);
         category.setDeletedAt(Instant.now());
@@ -142,7 +142,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('" + CATEGORY_DELETE + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + CATEGORY_DELETE + "')")
     public void hardDeleteCategory(UUID id) {
         Category category = getSoftDeletedCategoryById(id);
         if (categoryRepository.existsByParentId(id)) {

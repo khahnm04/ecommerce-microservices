@@ -3,6 +3,7 @@ package com.ecommerce_microservices.inventory_service.dto.request;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.Valid;
 import lombok.Builder;
 import java.util.List;
 import java.util.UUID;
@@ -10,13 +11,13 @@ import java.util.UUID;
 @Builder
 public record UpdateInventoryRequest(
 
-    @NotEmpty(message = "Create Inventory Items are required")
-    List<UpdateInventoryItem> items
+    @NotEmpty(message = "Inventory items are required")
+    List<@Valid InventoryItem> items
 
 ) {
 
     @Builder
-    public record UpdateInventoryItem(
+    public record InventoryItem(
         @NotNull(message = "Product variant ID is required")
         UUID productVariantId,
 

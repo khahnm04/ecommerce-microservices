@@ -1,14 +1,10 @@
 package com.ecommerce_microservices.event;
 
-import lombok.*;
+import lombok.Builder;
 
-@Getter
-@Setter
 @Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class ProductDeletedEvent {
+public record ProductDeletedEvent(
 
-    private String id;
+    String id
 
-}
+) {}

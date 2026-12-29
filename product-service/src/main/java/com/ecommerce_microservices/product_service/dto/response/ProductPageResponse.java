@@ -5,10 +5,10 @@ import com.ecommerce_microservices.product_service.enums.ProductStatus;
 import lombok.Builder;
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.Set;
+import java.util.List;
 import java.util.UUID;
 
-@Builder(toBuilder = true)
+@Builder
 public record ProductPageResponse(
 
     UUID id,
@@ -21,7 +21,7 @@ public record ProductPageResponse(
     BigDecimal ratingAvg,
     Integer ratingCount,
     String avatar,
-    Set<ProductImage> images,
+    List<ProductImage> images,
     String description,
     String content,
     ProductStatus status,

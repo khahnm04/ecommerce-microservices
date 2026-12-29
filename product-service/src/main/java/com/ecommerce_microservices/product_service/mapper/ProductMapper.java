@@ -7,161 +7,65 @@ import com.ecommerce_microservices.product_service.dto.response.ProductPageRespo
 import com.ecommerce_microservices.product_service.dto.response.CreateProductResponse;
 import com.ecommerce_microservices.product_service.dto.response.UpdateProductResponse;
 import com.ecommerce_microservices.product_service.entity.Product;
+import com.ecommerce_microservices.product_service.entity.Category;
 import com.ecommerce_microservices.product_service.entity.ProductVariant;
+import com.ecommerce_microservices.product_service.entity.AttributeValue;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.Mapping;
 import org.mapstruct.Mapper;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface ProductMapper {
 
-    // create
+    ProductPageResponse toProductPageResponse(Product product);
+
+    // Get product detail
+    ProductDetailResponse toProductDetailResponse(Product product);
+    ProductDetailResponse.CategoryItem toCategoryItem(Category category);
+    ProductDetailResponse.ProductVariantItem toProductVariantItem(ProductVariant productVariant);
+
+    @Mapping(target = "attributeName", source = "attribute.name")
+    @Mapping(target = "attributeCode", source = "attribute.code")
+    ProductDetailResponse.AttributeValueItem toAttributeValueItem(AttributeValue attributeValue);
+
+    // Create product
     @Mapping(target = "categories", ignore = true)
-    @Mapping(target = "variants", ignore = true)
+    @Mapping(target = "productVariants", ignore = true)
     Product toProduct(CreateProductRequest request);
 
     @Mapping(target = "product", ignore = true)
     @Mapping(target = "attributeValues", ignore = true)
-    ProductVariant toProductVariant(CreateProductRequest.CreateVariantItem request);
+    ProductVariant toProductVariant(CreateProductRequest.ProductVariantItem request);
 
-    @Mapping(target = "categories", ignore = true)
-    @Mapping(target = "variants", ignore = true)
-    CreateProductResponse toBaseCreateProductResponse(Product product);
+    CreateProductResponse toCreateProductResponse(Product product);
+    CreateProductResponse.CategoryItem toCreateCategoryItem(Category category);
+    CreateProductResponse.ProductVariantItem toCreateProductVariantItem(ProductVariant productVariant);
 
-    default CreateProductResponse toCreateProductResponse(Product product) {
-        Set<CreateProductResponse.CategoryItem> categories = product.getCategories().stream()
-            .map(category -> CreateProductResponse.CategoryItem.builder()
-                .id(category.getId())
-                .name(category.getName())
-                .slug(category.getSlug())
-                .build())
-            .collect(Collectors.toSet());
+    @Mapping(target = "attributeName", source = "attribute.name")
+    @Mapping(target = "attributeCode", source = "attribute.code")
+    CreateProductResponse.AttributeValueItem toCreateAttributeValueItem(AttributeValue attributeValue);
 
-        Set<CreateProductResponse.ProductVariantItem> variants = product.getVariants().stream()
-            .map(variant -> CreateProductResponse.ProductVariantItem.builder()
-                .id(variant.getId())
-                .sku(variant.getSku())
-                .avatar(variant.getAvatar())
-                .priceOld(variant.getPriceOld())
-                .priceNew(variant.getPriceNew())
-                .stockQuantity(variant.getStockQuantity())
-                .status(variant.isStatus())
-                .attributeValues(variant.getAttributeValues().stream()
-                    .map(value -> CreateProductResponse.AttributeValueItem.builder()
-                        .id(value.getId())
-                        .attributeName(value.getAttribute().getName())
-                        .attributeCode(value.getAttribute().getCode())
-                        .label(value.getLabel())
-                        .value(value.getValue())
-                        .build())
-                    .collect(Collectors.toSet()))
-                .build())
-            .collect(Collectors.toSet());
-
-        return toBaseCreateProductResponse(product).toBuilder()
-            .categories(categories)
-            .variants(variants)
-            .build();
-    }
-
-    // update
+    // Update product
     @Mapping(target = "product", ignore = true)
     @Mapping(target = "attributeValues", ignore = true)
-    ProductVariant toProductVariant(UpdateProductRequest.UpdateVariantItem request);
+    ProductVariant toProductVariant(UpdateProductRequest.ProductVariantItem request);
 
     @Mapping(target = "categories", ignore = true)
-    @Mapping(target = "variants", ignore = true)
+    @Mapping(target = "productVariants", ignore = true)
     void updateProduct(@MappingTarget Product product, UpdateProductRequest request);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "product", ignore = true)
     @Mapping(target = "attributeValues", ignore = true)
-    void updateProductVariant(@MappingTarget ProductVariant variant, UpdateProductRequest.UpdateVariantItem request);
+    void updateProductVariant(@MappingTarget ProductVariant productVariant, UpdateProductRequest.ProductVariantItem request);
 
-    @Mapping(target = "categories", ignore = true)
-    @Mapping(target = "variants", ignore = true)
-    UpdateProductResponse toBaseUpdateProductResponse(Product product);
+    UpdateProductResponse toUpdateProductResponse(Product product);
+    UpdateProductResponse.CategoryItem toUpdateCategoryItem(Category category);
+    UpdateProductResponse.ProductVariantItem toUpdateProductVariantItem(ProductVariant productVariant);
 
-    default UpdateProductResponse toUpdateProductResponse(Product product) {
-        Set<UpdateProductResponse.CategoryItem> categories = product.getCategories().stream()
-            .map(category -> UpdateProductResponse.CategoryItem.builder()
-                .id(category.getId())
-                .name(category.getName())
-                .slug(category.getSlug())
-                .build())
-            .collect(Collectors.toSet());
-
-        Set<UpdateProductResponse.ProductVariantItem> variants = product.getVariants().stream()
-            .map(variant -> UpdateProductResponse.ProductVariantItem.builder()
-                .id(variant.getId())
-                .sku(variant.getSku())
-                .avatar(variant.getAvatar())
-                .priceOld(variant.getPriceOld())
-                .priceNew(variant.getPriceNew())
-                .stockQuantity(variant.getStockQuantity())
-                .status(variant.isStatus())
-                .attributeValues(variant.getAttributeValues().stream()
-                    .map(value -> UpdateProductResponse.AttributeValueItem.builder()
-                        .id(value.getId())
-                        .attributeName(value.getAttribute().getName())
-                        .attributeCode(value.getAttribute().getCode())
-                        .label(value.getLabel())
-                        .value(value.getValue())
-                        .build())
-                    .collect(Collectors.toSet()))
-                .build())
-            .collect(Collectors.toSet());
-
-        return toBaseUpdateProductResponse(product).toBuilder()
-            .categories(categories)
-            .variants(variants)
-            .build();
-    }
-
-    // get product
-    ProductPageResponse toProductPageResponse(Product product);
-
-    @Mapping(target = "categories", ignore = true)
-    @Mapping(target = "variants", ignore = true)
-    ProductDetailResponse toBaseProductDetailResponse(Product product);
-
-    default ProductDetailResponse toProductDetailResponse(Product product) {
-        Set<ProductDetailResponse.CategoryItem> categories = product.getCategories().stream()
-            .map(category -> ProductDetailResponse.CategoryItem.builder()
-                .id(category.getId())
-                .name(category.getName())
-                .slug(category.getSlug())
-                .build())
-            .collect(Collectors.toSet());
-
-        Set<ProductDetailResponse.ProductVariantItem> variants = product.getVariants().stream()
-            .map(variant -> ProductDetailResponse.ProductVariantItem.builder()
-                .id(variant.getId())
-                .sku(variant.getSku())
-                .avatar(variant.getAvatar())
-                .priceOld(variant.getPriceOld())
-                .priceNew(variant.getPriceNew())
-                .stockQuantity(variant.getStockQuantity())
-                .status(variant.isStatus())
-                .attributeValues(variant.getAttributeValues().stream()
-                    .map(attributeValue -> ProductDetailResponse.AttributeValueItem.builder()
-                        .id(attributeValue.getId())
-                        .attributeName(attributeValue.getAttribute().getName())
-                        .attributeCode(attributeValue.getAttribute().getCode())
-                        .label(attributeValue.getLabel())
-                        .value(attributeValue.getValue())
-                        .build())
-                    .collect(Collectors.toSet()))
-                .build())
-            .collect(Collectors.toSet());
-
-        return toBaseProductDetailResponse(product).toBuilder()
-            .categories(categories)
-            .variants(variants)
-            .build();
-    }
+    @Mapping(target = "attributeName", source = "attribute.name")
+    @Mapping(target = "attributeCode", source = "attribute.code")
+    UpdateProductResponse.AttributeValueItem toUpdateAttributeValueItem(AttributeValue attributeValue);
 
 }

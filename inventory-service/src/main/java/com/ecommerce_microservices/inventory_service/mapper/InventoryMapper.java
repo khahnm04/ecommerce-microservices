@@ -10,7 +10,7 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface InventoryMapper {
 
-    Inventory toInventory(CreateInventoryRequest.CreateInventoryItem item);
+    Inventory toInventory(CreateInventoryRequest.InventoryItem item);
 
     CreateInventoryResponse toCreateInventoryResponse(Inventory inventory);
 

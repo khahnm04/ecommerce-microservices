@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.http.HttpStatus;
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.Valid;
+import java.util.Objects;
 import java.util.UUID;
 
 @RestController
@@ -27,7 +28,7 @@ public class OrderController {
         @AuthenticationPrincipal Jwt jwt,
         @Valid @RequestBody CreateOrderRequest request
     ) {
-        UUID accountId = UUID.fromString(jwt.getSubject());
+        UUID accountId = UUID.fromString(Objects.requireNonNull(jwt.getSubject()));
         var data = orderService.createOrder(accountId, request);
         return ApiResponse.<CreateOrderResponse>builder()
             .code(HttpStatus.CREATED.value())

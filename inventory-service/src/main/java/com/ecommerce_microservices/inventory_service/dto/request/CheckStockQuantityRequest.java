@@ -1,6 +1,5 @@
 package com.ecommerce_microservices.inventory_service.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Min;
@@ -16,7 +15,7 @@ public record CheckStockQuantityRequest (
 ) {
 
     public record StockQuantityItem(
-        @NotBlank(message = "Product variant ID cannot be blank")
+        @NotNull(message = "Product variant ID cannot be blank")
         UUID productVariantId,
 
         @NotNull(message = "Quantity cannot be null")

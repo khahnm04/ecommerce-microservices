@@ -51,7 +51,7 @@ public class AttributeServiceImpl implements AttributeService {
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('" + ATTRIBUTE_VIEW + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ATTRIBUTE_VIEW + "')")
     public AttributeDetailResponse getAttributeDetailById(UUID id) {
         Attribute attribute = getAttributeById(id);
         return attributeMapper.toAttributeDetailResponse(attribute);
@@ -59,7 +59,7 @@ public class AttributeServiceImpl implements AttributeService {
 
     @Override
     @Transactional(readOnly = true)
-    @PreAuthorize("hasAuthority('" + ATTRIBUTE_VIEW + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ATTRIBUTE_VIEW + "')")
     public PageResponse<AttributePageResponse> getAllAttributes(int page, int size, AttributeSearchRequest request) {
         page = PageResponseUtil.normalizePage(page);
         size = PageResponseUtil.normalizeSize(size);
@@ -84,7 +84,7 @@ public class AttributeServiceImpl implements AttributeService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('" + ATTRIBUTE_CREATE + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ATTRIBUTE_CREATE + "')")
     public CreateAttributeResponse createAttribute(CreateAttributeRequest request) {
         Attribute attribute = attributeMapper.toAttribute(request);
 
@@ -104,7 +104,7 @@ public class AttributeServiceImpl implements AttributeService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('" + ATTRIBUTE_UPDATE + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ATTRIBUTE_UPDATE + "')")
     public UpdateAttributeResponse updateAttribute(UUID id, UpdateAttributeRequest request) {
         Attribute attribute = getAttributeById(id);
         attributeMapper.updateAttribute(attribute, request);
@@ -121,7 +121,7 @@ public class AttributeServiceImpl implements AttributeService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('" + ATTRIBUTE_TRASH + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ATTRIBUTE_TRASH + "')")
     public void restoreAttribute(UUID id) {
         Attribute attribute = getSoftDeletedAttributeById(id);
         attribute.setDeletedAt(null);
@@ -129,7 +129,7 @@ public class AttributeServiceImpl implements AttributeService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('" + ATTRIBUTE_TRASH + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ATTRIBUTE_TRASH + "')")
     public void softDeleteAttribute(UUID id) {
         Attribute attribute = getAttributeById(id);
         attribute.setDeletedAt(Instant.now());
@@ -137,7 +137,7 @@ public class AttributeServiceImpl implements AttributeService {
 
     @Override
     @Transactional
-    @PreAuthorize("hasAuthority('" + ATTRIBUTE_DELETE + "')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + ATTRIBUTE_DELETE + "')")
     public void hardDeleteAttribute(UUID id) {
         Attribute attribute = getSoftDeletedAttributeById(id);
         attributeRepository.delete(attribute);

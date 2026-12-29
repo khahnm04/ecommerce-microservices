@@ -9,7 +9,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-@Builder(toBuilder = true)
+@Builder
 public record CreateOrderResponse(
 
     UUID id,
@@ -18,22 +18,20 @@ public record CreateOrderResponse(
     BigDecimal shippingCost,
     String couponCode,
     BigDecimal discountAmount,
-    int usedPoint,
-    BigDecimal pointDiscountAmount,
     BigDecimal totalPrice,
     String deliveryNote,
     ShippingAddressResponse shippingAddress,
-    OrderStatus orderStatus,
+    OrderStatus status,
     PaymentMethod paymentMethod,
     PaymentStatus paymentStatus,
-    List<OrderDetailResponse> orderDetails,
+    List<OrderItem> orderItems,
     Instant createdAt,
     Instant updatedAt
 
 ) {
 
     @Builder
-    public record OrderDetailResponse(
+    public record OrderItem(
         UUID id,
         UUID orderId,
         UUID productId,

@@ -56,20 +56,20 @@ public class OrderServiceImpl implements OrderService {
 
         BigDecimal subtotal = BigDecimal.ZERO;
         List<OrderItem> orderItems = new ArrayList<>();
-        for (CreateOrderRequest.OrderDetailRequest orderDetailRequest : request.items()) {
+        for (CreateOrderRequest.OrderItem orderDetailRequest : request.orderItems()) {
             ProductVariantResponse productVariant = productVariantMap.get(orderDetailRequest.productVariantId());
 
             BigDecimal itemTotal = productVariant.price().multiply(BigDecimal.valueOf(orderDetailRequest.quantity()));
             subtotal = subtotal.add(itemTotal);
 
-            OrderItem orderItem = OrderItem.builder()
+            OrderItem orderItem = com.ecommerce_microservices.order_service.entity.OrderItem.builder()
                 .productId(productVariant.productId())
                 .productVariantId(productVariant.productVariantId())
                 .productVariantName(productVariant.productVariantName())
                 .productVariantAvatar(productVariant.productVariantAvatar())
                 .productVariantSku(productVariant.productVariantSku())
                 .price(productVariant.price())
-                .quantity(productVariant.quantity())
+                .quantity(orderDetailRequest.quantity())
                 .build();
 
             orderItems.add(orderItem);
@@ -110,21 +110,15 @@ public class OrderServiceImpl implements OrderService {
             .build();
 
         orderEventProducer.sendOrderCreated(orderCreatedEvent);
-
-        return orderMapper.toOrderCreateResponse(savedOrder)
-            .toBuilder()
-            .orderDetails(order.getOrderItems().stream()
-                .map(orderMapper::toOrderItemResponse)
-                .toList())
-            .build();
+        return orderMapper.toOrderCreateResponse(savedOrder);
     }
 
     private void checkStockQuantity(CreateOrderRequest request) {
         CheckStockQuantityRequest checkStockQuantityRequest = CheckStockQuantityRequest.builder()
-            .items(request.items().stream()
-                .map(item -> CheckStockQuantityRequest.StockQuantityItem.builder()
-                    .productVariantId(item.productVariantId())
-                    .quantity(item.quantity())
+            .items(request.orderItems().stream()
+                .map(orderItem -> CheckStockQuantityRequest.StockQuantityItem.builder()
+                    .productVariantId(orderItem.productVariantId())
+                    .quantity(orderItem.quantity())
                     .build())
                 .toList())
             .build();
@@ -143,8 +137,8 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private List<ProductVariantResponse> getProductVariantsByIds(CreateOrderRequest request) {
-        Set<UUID> productVariantIds = request.items().stream()
-            .map(CreateOrderRequest.OrderDetailRequest::productVariantId)
+        Set<UUID> productVariantIds = request.orderItems().stream()
+            .map(CreateOrderRequest.OrderItem::productVariantId)
             .collect(Collectors.toSet());
 
         var productVariants = productClient.getProductVariantsByIds(productVariantIds);

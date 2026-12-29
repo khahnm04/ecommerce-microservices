@@ -10,10 +10,10 @@ import java.util.UUID;
 @Repository
 public interface AccountRepository extends JpaRepository<Account, UUID> {
 
-    @EntityGraph(attributePaths = "roles")
+    @EntityGraph(attributePaths = {"roles"})
     Optional<Account> findByIdAndDeletedAtIsNull(UUID accountId);
 
-    @EntityGraph(attributePaths = "roles")
+    @EntityGraph(attributePaths = {"roles"})
     Optional<Account> findByEmailAndDeletedAtIsNull(String email);
 
 }

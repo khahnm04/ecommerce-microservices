@@ -13,12 +13,12 @@ import java.util.UUID;
 @Repository
 public interface RoleRepository extends JpaRepository<Role, UUID>, JpaSpecificationExecutor<Role> {
 
-    @EntityGraph(attributePaths = "permissions")
+    @EntityGraph(attributePaths = {"permissions"})
     Optional<Role> findByIdAndDeletedAtIsNull(UUID id);
 
     Optional<Role> findByIdAndDeletedAtIsNotNull(UUID id);
 
-    @EntityGraph(attributePaths = "permissions")
+    @EntityGraph(attributePaths = {"permissions"})
     Optional<Role> findByCodeAndDeletedAtIsNull(String code);
 
     @Query("""

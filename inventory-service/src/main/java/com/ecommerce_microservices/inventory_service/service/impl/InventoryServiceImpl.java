@@ -4,8 +4,8 @@ import com.ecommerce_microservices.inventory_service.exception.ErrorCode;
 import com.ecommerce_microservices.inventory_service.exception.InventoryServiceException;
 import com.ecommerce_microservices.inventory_service.entity.Inventory;
 import com.ecommerce_microservices.inventory_service.dto.request.CreateInventoryRequest;
-import com.ecommerce_microservices.inventory_service.dto.request.CheckStockQuantityRequest;
 import com.ecommerce_microservices.inventory_service.dto.request.UpdateInventoryRequest;
+import com.ecommerce_microservices.inventory_service.dto.request.CheckStockQuantityRequest;
 import com.ecommerce_microservices.inventory_service.dto.request.DeductStockQuantityRequest;
 import com.ecommerce_microservices.inventory_service.dto.response.CreateInventoryResponse;
 import com.ecommerce_microservices.inventory_service.dto.response.UpdateInventoryResponse;
@@ -49,19 +49,22 @@ public class InventoryServiceImpl implements InventoryService {
     @Transactional
     public List<UpdateInventoryResponse> updateInventory(UpdateInventoryRequest request) {
         List<UUID> productVariantIds = request.items().stream()
-            .map(UpdateInventoryRequest.UpdateInventoryItem::productVariantId)
+            .map(UpdateInventoryRequest.InventoryItem::productVariantId)
             .toList();
 
         Map<UUID, Integer> stockQuantityMap = request.items().stream()
             .collect(Collectors.toMap(
-                UpdateInventoryRequest.UpdateInventoryItem::productVariantId,
-                UpdateInventoryRequest.UpdateInventoryItem::stockQuantity
+                UpdateInventoryRequest.InventoryItem::productVariantId,
+                UpdateInventoryRequest.InventoryItem::stockQuantity
             ));
 
         List<Inventory> inventories = inventoryRepository.findAllByProductVariantIdIn(productVariantIds);
         inventories.forEach(inventory ->
             inventory.setStockQuantity(stockQuantityMap.get(inventory.getProductVariantId()))
         );
+
+        List<Inventory> savedInventories = inventoryRepository.saveAll(inventories);
+        log.info("Updated {} inventories successfully", savedInventories.size());
 
         return inventories.stream()
             .map(inventoryMapper::toUpdateInventoryResponse)

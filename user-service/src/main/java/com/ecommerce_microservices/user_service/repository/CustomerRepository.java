@@ -25,7 +25,7 @@ public interface CustomerRepository extends JpaRepository<Customer, UUID>, JpaSp
 
     @NonNull
     @Override
-    @EntityGraph(attributePaths = "account")
+    @EntityGraph(attributePaths = {"account"})
     Page<Customer> findAll(@NonNull Specification<Customer> spec, @NonNull Pageable pageable);
 
 }

@@ -19,6 +19,8 @@ public class OrderEventConsumer {
 
     @KafkaListener(topics = ORDER_CREATED_TOPIC)
     public void handleOrderCreatedEvent(OrderCreatedEvent event) {
+        log.info("Received OrderCreatedEvent for orderId: {}", event.orderId());
+
         DeductStockQuantityRequest request = DeductStockQuantityRequest.builder()
             .items(event.items().stream()
                 .map(item -> DeductStockQuantityRequest.OrderItem.builder()

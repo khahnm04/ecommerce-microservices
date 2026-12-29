@@ -5,10 +5,10 @@ import com.ecommerce_microservices.product_service.enums.ProductStatus;
 import lombok.Builder;
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.Set;
+import java.util.List;
 import java.util.UUID;
 
-@Builder(toBuilder = true)
+@Builder
 public record UpdateProductResponse(
 
     UUID id,
@@ -21,12 +21,12 @@ public record UpdateProductResponse(
     BigDecimal ratingAvg,
     Integer ratingCount,
     String avatar,
-    Set<ProductImage> images,
+    List<ProductImage> images,
     String description,
     String content,
     ProductStatus status,
-    Set<CategoryItem> categories,
-    Set<ProductVariantItem> variants,
+    List<CategoryItem> categories,
+    List<ProductVariantItem> productVariants,
     Instant createdAt,
     Instant updatedAt,
     Instant deletedAt
@@ -49,7 +49,7 @@ public record UpdateProductResponse(
         BigDecimal priceNew,
         Integer stockQuantity,
         Boolean status,
-        Set<AttributeValueItem> attributeValues
+        List<AttributeValueItem> attributeValues
     ) {}
 
     @Builder

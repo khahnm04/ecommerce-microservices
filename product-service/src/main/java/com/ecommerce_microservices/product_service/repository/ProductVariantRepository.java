@@ -13,8 +13,8 @@ import java.util.UUID;
 @Repository
 public interface ProductVariantRepository extends JpaRepository<ProductVariant, UUID> {
 
-    @EntityGraph(attributePaths = "product")
-    List<ProductVariant> findAllById(Set<UUID> productVariantIds);
+    @EntityGraph(attributePaths = {"product"})
+    List<ProductVariant> findAllByIdIn(Set<UUID> productVariantIds);
 
     @Modifying
     @Query("""

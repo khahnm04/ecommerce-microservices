@@ -9,6 +9,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
+import org.jspecify.annotations.NonNull;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,13 +18,15 @@ public interface CategoryRepository extends JpaRepository<Category, UUID>, JpaSp
 
     boolean existsByParentId(UUID parentId);
 
-    @EntityGraph(attributePaths = "parent")
+    @EntityGraph(attributePaths = {"parent"})
     Optional<Category> findByIdAndDeletedAtIsNull(UUID id);
 
     Optional<Category> findByIdAndDeletedAtIsNotNull(UUID id);
 
-    @EntityGraph(attributePaths = "parent")
-    Page<Category> findAll(Specification<Category> spec, Pageable pageable);
+    @NonNull
+    @Override
+    @EntityGraph(attributePaths = {"parent"})
+    Page<Category> findAll(@NonNull Specification<Category> spec, @NonNull  Pageable pageable);
 
     @Query(value = """
         WITH RECURSIVE ancestors AS (

@@ -11,7 +11,7 @@ import java.util.UUID;
 @Repository
 public interface AttributeValueRepository extends JpaRepository<AttributeValue, UUID> {
 
-    @EntityGraph(attributePaths = "attribute")
+    @EntityGraph(attributePaths = {"attribute"})
     List<AttributeValue> findAllByIdIn(Set<UUID> ids);
 
 }

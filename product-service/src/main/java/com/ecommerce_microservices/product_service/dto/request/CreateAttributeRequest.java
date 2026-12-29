@@ -3,7 +3,7 @@ package com.ecommerce_microservices.product_service.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.Valid;
-import java.util.Set;
+import java.util.List;
 
 public record CreateAttributeRequest(
 
@@ -16,20 +16,17 @@ public record CreateAttributeRequest(
     @NotBlank(message = "Description is required")
     String description,
 
-    @Valid
     @NotEmpty(message = "Attribute values are required")
-    Set<CreateAttributeValueRequest> attributeValues
+    List<@Valid AttributeValueItem> attributeValues
 
 ) {
 
-    public record CreateAttributeValueRequest(
-
+    public record AttributeValueItem(
         @NotBlank(message = "Label is required")
         String label,
 
         @NotBlank(message = "Value is required")
         String value
-
     ) {}
 
 }

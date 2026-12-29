@@ -7,6 +7,7 @@ import com.ecommerce_microservices.order_service.dto.response.CreateOrderRespons
 import com.ecommerce_microservices.order_service.dto.request.ShippingAddressRequest;
 import com.ecommerce_microservices.order_service.dto.response.ShippingAddressResponse;
 import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.mapstruct.Mapping;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
@@ -14,7 +15,8 @@ public interface OrderMapper {
 
     CreateOrderResponse toOrderCreateResponse(Order order);
 
-    CreateOrderResponse.OrderDetailResponse toOrderItemResponse(OrderItem orderItem);
+    @Mapping(target = "orderId", source = "order.id")
+    CreateOrderResponse.OrderItem toOrderItemResponse(OrderItem orderItem);
 
     ShippingAddress toShippingAddress(ShippingAddressRequest request);
 

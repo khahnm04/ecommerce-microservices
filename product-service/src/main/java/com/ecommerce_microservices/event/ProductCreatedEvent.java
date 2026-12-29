@@ -1,25 +1,20 @@
 package com.ecommerce_microservices.event;
 
-import lombok.*;
-import java.io.Serializable;
+import lombok.Builder;
 import java.time.Instant;
 
-@Getter
-@Setter
 @Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class ProductCreatedEvent implements Serializable {
+public record ProductCreatedEvent(
 
-    private String id;
-    private String name;
-    private String description;
-    private Double price;
-    private String categoryId;
-    private String categoryName;
-    private String thumbnail;
-    private String status;
-    private Boolean inStock;
-    private Instant createdAt;
+    String id,
+    String name,
+    String description,
+    Double price,
+    String categoryId,
+    String categoryName,
+    String thumbnail,
+    String status,
+    Boolean inStock,
+    Instant createdAt
 
-}
+) {}

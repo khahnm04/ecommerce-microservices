@@ -25,7 +25,7 @@ public interface AdminRepository extends JpaRepository<Admin, UUID>, JpaSpecific
 
     @NonNull
     @Override
-    @EntityGraph(attributePaths = "account")
+    @EntityGraph(attributePaths = {"account"})
     Page<Admin> findAll(@NonNull Specification<Admin> spec, @NonNull Pageable pageable);
 
 }

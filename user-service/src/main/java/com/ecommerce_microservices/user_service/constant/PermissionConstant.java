@@ -18,7 +18,6 @@ public final class PermissionConstant {
 
     // Customer
     public static final String CUSTOMER_VIEW = "CUSTOMER:VIEW";
-    public static final String CUSTOMER_CREATE = "CUSTOMER:CREATE";
     public static final String CUSTOMER_UPDATE = "CUSTOMER:UPDATE";
     public static final String CUSTOMER_TRASH = "CUSTOMER:TRASH";
     public static final String CUSTOMER_DELETE = "CUSTOMER:DELETE";

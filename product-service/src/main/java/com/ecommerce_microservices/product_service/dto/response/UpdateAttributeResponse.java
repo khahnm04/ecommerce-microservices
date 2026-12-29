@@ -2,7 +2,7 @@ package com.ecommerce_microservices.product_service.dto.response;
 
 import lombok.Builder;
 import java.time.Instant;
-import java.util.Set;
+import java.util.List;
 import java.util.UUID;
 
 @Builder
@@ -12,7 +12,7 @@ public record UpdateAttributeResponse(
     String code,
     String name,
     String description,
-    Set<UpdateAttributeValueResponse> attributeValues,
+    List<AttributeValueItem> attributeValues,
     Instant createdAt,
     Instant updatedAt,
     Instant deletedAt
@@ -20,12 +20,10 @@ public record UpdateAttributeResponse(
 ) {
 
     @Builder
-    public record UpdateAttributeValueResponse(
-
+    public record AttributeValueItem(
         UUID id,
-        String value,
-        String label
-
+        String label,
+        String value
     ) {}
 
 }

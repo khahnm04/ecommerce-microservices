@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -24,7 +25,7 @@ public record CreateProductRequest(
     String avatar,
 
     @NotEmpty(message = "Images are required")
-    Set<ProductImage> images,
+    List<ProductImage> images,
 
     String description,
     String content,
@@ -33,13 +34,12 @@ public record CreateProductRequest(
     @NotEmpty(message = "Categories are required")
     Set<UUID> categories,
 
-    @NotEmpty(message = "Variants are required")
-    Set<@Valid CreateVariantItem> variants
+    @NotEmpty(message = "Product variants are required")
+    List<@Valid ProductVariantItem> productVariants
 
 ) {
 
-    public record CreateVariantItem(
-
+    public record ProductVariantItem(
         @NotBlank(message = "Sku is required")
         String sku,
 
@@ -63,7 +63,6 @@ public record CreateProductRequest(
 
         @NotEmpty(message = "Attribute values are required")
         Set<UUID> attributeValues
-
     ) {}
 
 }

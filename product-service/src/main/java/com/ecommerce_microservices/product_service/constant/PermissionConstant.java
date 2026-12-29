@@ -17,7 +17,6 @@ public final class PermissionConstant {
     public static final String ATTRIBUTE_DELETE = "ATTRIBUTE:DELETE";
 
     // Product
-    public static final String PRODUCT_VIEW = "PRODUCT:VIEW";
     public static final String PRODUCT_CREATE = "PRODUCT:CREATE";
     public static final String PRODUCT_UPDATE = "PRODUCT:UPDATE";
     public static final String PRODUCT_TRASH = "PRODUCT:TRASH";

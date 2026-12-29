@@ -11,14 +11,13 @@ import java.util.UUID;
 public record CreateOrderRequest(
 
     @NotEmpty(message = "Order details are required")
-    List<@Valid OrderDetailRequest> items,
+    List<@Valid OrderItem> orderItems,
 
     @Valid
     @NotNull(message = "shipping address is required")
     ShippingAddressRequest shippingAddress,
 
     String couponCode,
-    Integer usedPoint,
     String deliveryNote,
 
     @NotNull(message = "Payment method is required")
@@ -26,7 +25,7 @@ public record CreateOrderRequest(
 
 ) {
 
-    public record OrderDetailRequest(
+    public record OrderItem(
         @NotNull(message = "Product variant ID is required")
         UUID productVariantId,
 

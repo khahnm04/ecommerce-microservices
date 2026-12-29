@@ -1,7 +1,6 @@
 package com.ecommerce_microservices.product_service.mapper;
 
 import com.ecommerce_microservices.product_service.dto.request.CreateAttributeRequest;
-import com.ecommerce_microservices.product_service.dto.request.CreateAttributeRequest.CreateAttributeValueRequest;
 import com.ecommerce_microservices.product_service.dto.request.UpdateAttributeRequest;
 import com.ecommerce_microservices.product_service.dto.response.AttributeDetailResponse;
 import com.ecommerce_microservices.product_service.dto.response.AttributePageResponse;
@@ -25,7 +24,7 @@ public interface AttributeMapper {
     @Mapping(target = "attributeValues", ignore = true)
     Attribute toAttribute(CreateAttributeRequest request);
 
-    AttributeValue toAttributeValue(CreateAttributeValueRequest request);
+    AttributeValue toAttributeValue(CreateAttributeRequest.AttributeValueItem request);
 
     CreateAttributeResponse toCreateAttributeResponse(Attribute attribute);
 
