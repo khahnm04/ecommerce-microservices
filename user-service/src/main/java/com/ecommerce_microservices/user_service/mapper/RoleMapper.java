@@ -6,7 +6,6 @@ import com.ecommerce_microservices.user_service.dto.response.RoleDetailResponse;
 import com.ecommerce_microservices.user_service.dto.response.RolePageResponse;
 import com.ecommerce_microservices.user_service.dto.response.CreateRoleResponse;
 import com.ecommerce_microservices.user_service.dto.response.UpdateRoleResponse;
-import com.ecommerce_microservices.user_service.dto.response.RolePermissionResponse;
 import com.ecommerce_microservices.user_service.entity.Role;
 import com.ecommerce_microservices.user_service.entity.Permission;
 import org.mapstruct.NullValuePropertyMappingStrategy;
@@ -21,8 +20,6 @@ public interface RoleMapper {
     RoleDetailResponse.PermissionItem toPermissionItem(Permission permission);
 
     RolePageResponse toRolePageResponse(Role role);
-
-    RolePermissionResponse toRolePermissionResponse(Role role);
 
     // Create Role
     @Mapping(target = "permissions", ignore = true)

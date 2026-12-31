@@ -13,6 +13,7 @@ public enum ErrorCode {
     UNAUTHORIZED(401, "Unauthorized", HttpStatus.UNAUTHORIZED),
     FORBIDDEN(403, "Forbidden", HttpStatus.FORBIDDEN),
 
+    ORDER_NOT_FOUND(404, "Order not found", HttpStatus.NOT_FOUND),
     INSUFFICIENT_STOCK(400, "Insufficient stock quantity", HttpStatus.BAD_REQUEST),
     ;
 

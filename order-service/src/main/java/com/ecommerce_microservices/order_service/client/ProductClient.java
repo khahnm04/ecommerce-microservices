@@ -12,7 +12,7 @@ import java.util.UUID;
 @HttpExchange()
 public interface ProductClient {
 
-    @GetExchange("/internal/api/v1/products/product-variants")
+    @GetExchange("/internal/api/v1/product-variants")
     ApiResponse<List<ProductVariantResponse>> getProductVariantsByIds(
         @RequestParam Set<UUID> productVariantIds
     );

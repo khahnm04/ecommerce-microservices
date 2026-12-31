@@ -20,14 +20,14 @@ public class InternalInventoryController {
 
     private final InventoryService inventoryService;
 
-    @PostMapping("/check-stock-quantities")
+    @PostMapping("/check-stock-quantity")
     ApiResponse<List<CheckStockQuantityResponse>> checkStockQuantity(
         @Valid @RequestBody CheckStockQuantityRequest request
     ) {
         var data = inventoryService.checkStockQuantity(request);
         return ApiResponse.<List<CheckStockQuantityResponse>>builder()
             .code(HttpStatus.OK.value())
-            .message("Stock quantities checked successfully")
+            .message("Stock quantity checked successfully")
             .data(data)
             .build();
     }

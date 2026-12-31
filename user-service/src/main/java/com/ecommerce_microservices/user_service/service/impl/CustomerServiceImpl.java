@@ -68,6 +68,13 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional(readOnly = true)
+    public CustomerDetailResponse getCustomerDetailByAccountId(UUID accountId) {
+        Customer customer = getCustomerByAccountId(accountId);
+        return customerMapper.toCustomerDetailResponse(customer);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + CUSTOMER_VIEW + "')")
     public PageResponse<CustomerPageResponse> getAllCustomers(int page, int size, CustomerSearchRequest request) {
         page = PageResponseUtils.normalizePage(page);
@@ -90,13 +97,6 @@ public class CustomerServiceImpl implements CustomerService {
             .toList();
 
         return PageResponse.fromPage(customerPage, customerPageResponse);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public CustomerDetailResponse getCustomerDetailByAccountId(UUID accountId) {
-        Customer customer = getCustomerByAccountId(accountId);
-        return customerMapper.toCustomerDetailResponse(customer);
     }
 
     @Override

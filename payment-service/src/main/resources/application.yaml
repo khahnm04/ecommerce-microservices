@@ -1,5 +1,5 @@
 server:
-  port: ${SERVER_PORT:8086}
+  port: ${SERVER_PORT:8084}
 
 api:
   prefix: /api/v1
@@ -35,6 +35,23 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: "*"
+
+stripe:
+  api-key: ${STRIPE_API_KEY}
+  return-url: ${STRIPE_SUCCESS_URL:http://localhost:8080/api/payments/success}
+  cancel-url: ${STRIPE_CANCEL_URL:http://localhost:8080/api/payments/cancel}
+
+vnpay:
+  tmn-code: ${VNPAY_TMN_CODE}
+  secret-key: ${VNPAY_SECRET_KEY}
+  vnp-url: ${VNPAY_VNP_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+  return-url: ${VNPAY_RETURN_URL:http://localhost:8080/api/payments/vnpay-callback}
+
+paypal:
+  client-id: ${PAYPAL_CLIENT_ID}
+  client-secret: ${PAYPAL_CLIENT_SECRET}
+  return-url: ${PAYPAL_RETURN_URL:http://localhost:8080/api/payments/success}
+  cancel-url: ${PAYPAL_CANCEL_URL:http://localhost:8080/api/payments/cancel}
 
 eureka:
   instance:

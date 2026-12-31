@@ -26,21 +26,20 @@ public class CustomJwtGrantedAuthoritiesConverter implements Converter<Jwt, Coll
         String accountId = source.getSubject();
         List<String> roles = extractRoles(source.getClaim("roles"));
 
-        List<RolePermissionResponse> permissionByRoleNames = roleService.getPermissionByRoleCodes(roles);
+        List<RolePermissionResponse> rolePermissions = roleService.getRolePermissionsByRoleCodes(roles);
         List<GrantedAuthority> grantedAuthorities = new ArrayList<>();
 
-        permissionByRoleNames.forEach(role -> {
-            grantedAuthorities.add(new SimpleGrantedAuthority("ROLE_" + role.code()));
-            if (role.permissions() != null && !role.permissions().isEmpty()) {
-                role.permissions().forEach(permission -> grantedAuthorities
-                    .add(new SimpleGrantedAuthority(permission))
+        rolePermissions.forEach(rolePermission -> {
+            grantedAuthorities.add(new SimpleGrantedAuthority("ROLE_" + rolePermission.roleCode()));
+            if (rolePermission.permissionCodes() != null && !rolePermission.permissionCodes().isEmpty()) {
+                rolePermission.permissionCodes().forEach(permissionCode ->
+                    grantedAuthorities.add(new SimpleGrantedAuthority(permissionCode))
                 );
             }
         });
 
         List<String> authorities = grantedAuthorities.stream().map(GrantedAuthority::getAuthority).toList();
         log.info("Resolved authorities for accountId={}, roles={}, authorities={}", accountId, roles, authorities);
-
         return grantedAuthorities;
     }
 

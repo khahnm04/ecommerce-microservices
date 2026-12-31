@@ -11,7 +11,7 @@ import java.util.List;
 @HttpExchange()
 public interface InventoryClient {
 
-    @PostExchange("/internal/api/v1/inventories/check-stock-quantities")
+    @PostExchange("/internal/api/v1/inventories/check-stock-quantity")
     ApiResponse<List<CheckStockQuantityResponse>> checkStockQuantity(
         @RequestBody CheckStockQuantityRequest request
     );

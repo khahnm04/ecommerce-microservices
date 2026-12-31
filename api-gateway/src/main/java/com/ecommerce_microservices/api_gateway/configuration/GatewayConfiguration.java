@@ -23,9 +23,9 @@ public class GatewayConfiguration {
                 .path("/api/v1/orders/**")
                 .uri("lb://ORDER-SERVICE")
             )
-            .route("search-service", predicateSpec -> predicateSpec
-                .path("/api/v1/search/**")
-                .uri("lb://SEARCH-SERVICE")
+            .route("payment-service", predicateSpec -> predicateSpec
+                .path("/api/v1/payments/**")
+                .uri("lb://PAYMENT-SERVICE")
             )
             .route("media-service", predicateSpec -> predicateSpec
                 .path("/api/v1/r2/**")
@@ -34,6 +34,10 @@ public class GatewayConfiguration {
             .route("notification-service", predicateSpec -> predicateSpec
                 .path("/api/v1/notifications/**")
                 .uri("lb://NOTIFICATION-SERVICE")
+            )
+            .route("search-service", predicateSpec -> predicateSpec
+                .path("/api/v1/search/**")
+                .uri("lb://SEARCH-SERVICE")
             )
             .build();
     }
