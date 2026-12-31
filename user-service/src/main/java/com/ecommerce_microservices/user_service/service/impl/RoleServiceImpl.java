@@ -90,10 +90,15 @@ public class RoleServiceImpl implements RoleService {
     @Override
     @Transactional(readOnly = true)
     @Cacheable(value = ROLE_PERMISSIONS_CACHE, key = "#roleCodes")
-    public List<RolePermissionResponse> getPermissionByRoleCodes(List<String> roleCodes) {
+    public List<RolePermissionResponse> getRolePermissionsByRoleCodes(List<String> roleCodes) {
         List<Role> roles = roleRepository.findPermissionByRoleCodes(roleCodes);
         return roles.stream()
-            .map(roleMapper::toRolePermissionResponse)
+            .map(role -> RolePermissionResponse.builder()
+                .roleCode(role.getCode())
+                .permissionCodes(role.getPermissions().stream()
+                    .map(Permission::getCode)
+                    .collect(Collectors.toCollection(ArrayList::new)))
+                .build())
             .collect(Collectors.toCollection(ArrayList::new));
     }
 

@@ -14,13 +14,13 @@ import java.util.Set;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/internal/api/v1/products")
+@RequestMapping("/internal/api/v1/product-variants")
 @RequiredArgsConstructor
-public class InternalProductController {
+public class InternalProductVariantController {
 
     private final ProductService productService;
 
-    @GetMapping("/product-variants")
+    @GetMapping
     ApiResponse<List<ProductVariantResponse>> getProductVariantsByIds(
         @RequestParam Set<UUID> productVariantIds
     ) {

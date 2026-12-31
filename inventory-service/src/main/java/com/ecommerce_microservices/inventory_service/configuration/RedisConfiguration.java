@@ -1,7 +1,9 @@
 package com.ecommerce_microservices.inventory_service.configuration;
 
 import com.ecommerce_microservices.inventory_service.configuration.properties.RedisProperties;
+import com.ecommerce_microservices.inventory_service.dto.response.RolePermissionResponse;
 import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer;
+import org.springframework.data.redis.serializer.JacksonJsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
@@ -15,10 +17,12 @@ import org.springframework.cache.annotation.CachingConfigurer;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.context.annotation.Bean;
+import tools.jackson.databind.json.JsonMapper;
 import lombok.RequiredArgsConstructor;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 
 import static com.ecommerce_microservices.inventory_service.constant.CacheConstant.ROLE_PERMISSIONS_CACHE;
 
@@ -28,6 +32,7 @@ import static com.ecommerce_microservices.inventory_service.constant.CacheConsta
 public class RedisConfiguration implements CachingConfigurer {
 
     private final RedisProperties redisProperties;
+    private final JsonMapper jsonMapper;
 
     @Bean
     public LettuceConnectionFactory redisConnectionFactory() {
@@ -52,8 +57,15 @@ public class RedisConfiguration implements CachingConfigurer {
             .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(serializer))
             .disableCachingNullValues();
 
+        var rolePermissionsType = jsonMapper.getTypeFactory().constructCollectionType(List.class, RolePermissionResponse.class);
+        var rolePermissionsCacheConfig = initialCaches
+            .entryTtl(Duration.ofHours(1))
+            .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(
+                new JacksonJsonRedisSerializer<>(jsonMapper, rolePermissionsType)
+            ));
+
         Map<String, RedisCacheConfiguration> cacheConfigs = new HashMap<>();
-        cacheConfigs.put(ROLE_PERMISSIONS_CACHE, initialCaches .entryTtl(Duration.ofHours(1)));
+        cacheConfigs.put(ROLE_PERMISSIONS_CACHE, rolePermissionsCacheConfig);
 
         return RedisCacheManager.builder(redisConnectionFactory)
             .cacheDefaults(initialCaches)

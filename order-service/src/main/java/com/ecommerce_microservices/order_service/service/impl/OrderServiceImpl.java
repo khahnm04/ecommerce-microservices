@@ -1,6 +1,7 @@
 package com.ecommerce_microservices.order_service.service.impl;
 
 import com.ecommerce_microservices.event.OrderCreatedEvent;
+import com.ecommerce_microservices.order_service.dto.response.OrderDetailResponse;
 import com.ecommerce_microservices.order_service.messaging.producer.OrderEventProducer;
 import com.ecommerce_microservices.order_service.client.InventoryClient;
 import com.ecommerce_microservices.order_service.client.ProductClient;
@@ -43,6 +44,14 @@ public class OrderServiceImpl implements OrderService {
     private final ProductClient productClient;
     private final UserClient userClient;
     private final OrderEventProducer orderEventProducer;
+
+    @Override
+    @Transactional(readOnly = true)
+    public OrderDetailResponse getOrderDetailByOrderCode(String orderCode) {
+        Order order = orderRepository.findByOrderCode(orderCode)
+            .orElseThrow(() -> new OrderServiceException(ErrorCode.ORDER_NOT_FOUND));
+        return orderMapper.toOrderDetailResponse(order);
+    }
 
     @Override
     @Transactional(rollbackFor = Exception.class)

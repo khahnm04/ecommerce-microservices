@@ -40,7 +40,6 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
 
         response.getWriter().write(jsonMapper.writeValueAsString(errorResponse));
         response.flushBuffer();
-
     }
 
 }

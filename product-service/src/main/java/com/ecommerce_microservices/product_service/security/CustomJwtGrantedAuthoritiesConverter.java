@@ -1,10 +1,12 @@
 package com.ecommerce_microservices.product_service.security;
 
+import com.ecommerce_microservices.product_service.dto.response.RolePermissionResponse;
 import com.ecommerce_microservices.product_service.service.RolePermissionService;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.oauth2.core.OAuth2AccessToken;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.core.convert.converter.Converter;
 import org.springframework.stereotype.Component;
 import org.jspecify.annotations.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -24,23 +26,22 @@ public class CustomJwtGrantedAuthoritiesConverter implements Converter<Jwt, Coll
     public Collection<GrantedAuthority> convert(@NonNull Jwt source) {
         String accountId = source.getSubject();
         List<String> roles = extractRoles(source.getClaim("roles"));
-        var authorization = "Bearer " + source.getTokenValue();
+        var authorization = OAuth2AccessToken.TokenType.BEARER.getValue() + " " + source.getTokenValue();
 
-        var rolePermission = rolePermissionService.getPermissionByRoleCodes(authorization, roles);
+        List<RolePermissionResponse> rolePermissions = rolePermissionService.getRolePermissionsByRoleCodes(authorization, roles);
         List<GrantedAuthority> grantedAuthorities = new ArrayList<>();
 
-        rolePermission.forEach(role -> {
-            grantedAuthorities.add(new SimpleGrantedAuthority("ROLE_" + role.code()));
-            if (role.permissions() != null && !role.permissions().isEmpty()) {
-                role.permissions().forEach(permission -> grantedAuthorities
-                    .add(new SimpleGrantedAuthority(permission))
+        rolePermissions.forEach(rolePermission -> {
+            grantedAuthorities.add(new SimpleGrantedAuthority("ROLE_" + rolePermission.roleCode()));
+            if (rolePermission.permissionCodes() != null && !rolePermission.permissionCodes().isEmpty()) {
+                rolePermission.permissionCodes().forEach(permissionCode ->
+                    grantedAuthorities.add(new SimpleGrantedAuthority(permissionCode))
                 );
             }
         });
 
         List<String> authorities = grantedAuthorities.stream().map(GrantedAuthority::getAuthority).toList();
         log.info("Resolved authorities for accountId={}, roles={}, authorities={}", accountId, roles, authorities);
-
         return grantedAuthorities;
     }
 
